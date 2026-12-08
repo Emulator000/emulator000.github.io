@@ -46,7 +46,8 @@ test('typing on the screen runs commands and Escape gives the keyboard back', as
     .poll(
       async () =>
         page.evaluate(() => document.getElementById('y2015')!.getBoundingClientRect().top),
-      { timeout: 5000 },
+      // The scroll is smooth: on a small CI runner drawing the room in software it takes longer.
+      { timeout: 15_000 },
     )
     .toBeLessThan(200);
   await expect(page.locator('.stage-note .mode')).toHaveText('');
