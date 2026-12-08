@@ -11,6 +11,10 @@
   margin: 0;
 }
 html {
+  /* Full-bleed bands are sized from the viewport, and on desktop the viewport counts the
+     scrollbar: clip what that leaves past the edge instead of letting the page scroll sideways.
+     Clip, not hidden, so the room band can still stick. */
+  overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;

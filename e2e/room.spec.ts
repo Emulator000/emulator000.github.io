@@ -177,3 +177,61 @@ test('rendering a still shows the room alone, never the first screen’s panel',
   for (const part of ['.intro-art', '.intro-line', '.intro-veil'])
     await expect(page.locator(`.stage ${part}`)).toBeHidden();
 });
+
+test('on a phone the room in each chapter can be turned by dragging it', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the room moves into the chapters only on phones');
+  await page.goto('/?debug');
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
+    .toBe(true);
+  await page.evaluate(() => {
+    const box = document.querySelector('#y2017 .scene')!;
+    scrollTo({ top: box.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' });
+  });
+  await expect(page.locator('#y2017 .scene canvas')).toHaveCount(1);
+  await page.waitForTimeout(600);
+  const box = (await page.locator('#y2017 .scene canvas').boundingBox())!;
+  const before = await page.evaluate(() => window.__roomDebug!.partPoint('desk-top'));
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await expect
+    .poll(() => page.evaluate(() => window.__roomDebug!.partPoint('desk-top')?.x))
+    .not.toBeCloseTo(before!.x, 0);
+});
+
+test('on WebGPU the room comes up, and every texture it uploads is valid', async ({
+  playwright,
+  baseURL,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'one WebGPU run is enough');
+  test.setTimeout(120_000);
+  // WebGPU in software, so this runs anywhere: the path the live site takes on real GPUs.
+  const browser = await playwright.chromium.launch({
+    args: [
+      '--enable-unsafe-webgpu',
+      '--enable-features=Vulkan',
+      '--use-vulkan=swiftshader',
+      '--use-webgpu-adapter=swiftshader',
+      '--use-angle=swiftshader',
+    ],
+  });
+  const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+  const warnings: string[] = [];
+  page.on('console', (m) => {
+    if (/CopyExternalImageToTexture|WebGPU|GPUValidationError/i.test(m.text()))
+      warnings.push(m.text());
+  });
+  await page.goto(`${baseURL}/?debug`);
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 90_000 })
+    .toBe(true);
+  expect(await page.evaluate(() => window.__room?.backend)).toBe('webgpu');
+  expect(warnings).toEqual([]);
+  await browser.close();
+});

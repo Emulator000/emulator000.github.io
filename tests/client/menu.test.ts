@@ -29,6 +29,20 @@ describe('the phone menu', () => {
     expect(document.activeElement).toBe(button());
   });
 
+  test('while it is open the page underneath cannot scroll', () => {
+    button().click();
+    expect(document.documentElement.hasAttribute('data-menu-open')).toBe(true);
+    button().click();
+    expect(document.documentElement.hasAttribute('data-menu-open')).toBe(false);
+  });
+
+  test('tapping the dimmed page behind it closes it', () => {
+    button().click();
+    // The backdrop is drawn by the bar itself, so a tap on it lands on the bar's own element.
+    nav().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(nav().hasAttribute('data-open')).toBe(false);
+  });
+
   test('choosing a link, or tapping outside, closes it', () => {
     button().click();
     document.querySelector<HTMLAnchorElement>('#menu a[href="#contact"]')!.click();

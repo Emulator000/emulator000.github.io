@@ -9,14 +9,17 @@ export function initMenu(doc: Document): void {
   const set = (open: boolean) => {
     nav.toggleAttribute('data-open', open);
     button.setAttribute('aria-expanded', String(open));
+    // The page underneath holds still while the menu is open.
+    doc.documentElement.toggleAttribute('data-menu-open', open);
   };
   button.addEventListener('click', () => set(!nav.hasAttribute('data-open')));
   nav.querySelector('ul')?.addEventListener('click', (e) => {
     if (e.target instanceof Element && e.target.closest('a')) set(false);
   });
   doc.addEventListener('click', (e) => {
-    if (nav.hasAttribute('data-open') && e.target instanceof Node && !nav.contains(e.target))
-      set(false);
+    if (!nav.hasAttribute('data-open') || !(e.target instanceof Node)) return;
+    // Outside the bar, or on the dimmed page it draws behind the menu.
+    if (!nav.contains(e.target) || e.target === nav) set(false);
   });
   doc.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !nav.hasAttribute('data-open')) return;

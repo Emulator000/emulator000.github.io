@@ -251,6 +251,10 @@
   width: 1.4rem;
   height: 1.4rem;
 }
+/* The desk boxes are for phones, where the live room is not beside the text. */
+.chapter .scene {
+  display: none;
+}
 .chapter .when {
   font-size: var(--step--1);
   color: var(--story-accent);
@@ -297,7 +301,6 @@
   .stage {
     position: sticky;
     z-index: 2;
-    /* Tall enough on short phones for the first screen's panel to fit under the menu. */
     height: var(--band);
     min-height: 0;
     margin-inline: -1.25rem;
@@ -565,13 +568,13 @@
   background: #ff7a66;
 }
 @media (max-width: 1100px) {
-  /* The room sits above the text here: the panel covers it with a slanted lower edge. The slant
-     flattens first, then the panel wipes off to the right. */
+  /* The room sits above the text here: the panel covers it with a straight lower edge, and
+     wipes off to the right. */
   .intro-art,
   .intro-line,
   .intro-veil {
     --left: calc(100% * var(--b));
-    --top: calc(100% - 3.5rem * (1 - var(--a)));
+    --top: 100%;
     --bottom: 100%;
     inset: 0;
   }
@@ -624,18 +627,94 @@
 @media (max-width: 640px) {
   /* Phones: a shorter room band, so the text below it has most of the screen, and chapters as
      long as their words instead of most of a screen each. */
+  /* The first screen splits evenly: the developer on top, then the room band with the producer
+     over it, a straight edge across the middle. The text column steps aside (display: contents)
+     so the developer can come before the band; desktop keeps its two columns. */
   .story {
-    --band: clamp(40svh, 21rem, 52svh);
+    --band: 50svh;
+    display: flex;
+    flex-direction: column;
   }
+  .story-text {
+    display: contents;
+  }
+  /* Each chapter opens with its own desk, the era's picture, the width of the screen and cropped
+     to a landscape box around the desk. */
+  .chapter .scene {
+    position: relative;
+    display: block;
+    width: calc(100% + 2.5rem);
+    margin: 0 -1.25rem var(--s-6);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  /* The era's picture underneath, and the live room over it while this chapter is being read. */
+  .chapter .scene img,
+  .chapter .scene canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .chapter .scene img {
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+  .chapter .scene canvas {
+    touch-action: pan-y;
+  }
+  /* Nothing pinned on phones: the room scrolls away with the page, and the text has the whole
+     screen. A chapter lands just under the menu bar. */
+  .stage {
+    position: relative;
+  }
+  .chapter {
+    scroll-margin-top: calc(2.75rem + 2 * var(--s-2) + var(--s-3));
+  }
+  .intro-dev {
+    order: -1;
+    min-height: calc(100svh - var(--band));
+    /* Clear of the menu bar: its button and padding, then a little air. */
+    padding-block: calc(2.75rem + 2 * var(--s-2) + var(--s-3)) var(--s-4);
+  }
+  /* The panel's edge is its top now, where it meets the developer. */
+  .intro-line .edge {
+    clip-path: polygon(var(--left) 0, 100% 0, 100% 2px, var(--left) 2px);
+  }
+  .intro-dev h1 {
+    font-size: min(var(--step-4), 13vw);
+  }
+  .intro-dev .facts {
+    margin-top: var(--s-3);
+  }
+  /* The link down to the overview would point at the producer's half here: not on phones. */
+  .intro-dev .cue {
+    display: none;
+  }
+  /* On short phones the developer's half scales down to fit its half of the screen. */
+  @media (max-height: 760px) {
+    .intro-dev h1 {
+      font-size: min(var(--step-4), 10vw);
+    }
+    .intro-dev .facts {
+      margin-top: var(--s-2);
+      font-size: var(--step--1);
+      line-height: 1.45;
+    }
+    .intro-dev .chips {
+      margin-top: var(--s-3);
+    }
+  }
+  /* Chapters as long as their words, not most of a screen each. */
   .chapter {
     min-height: 0;
     padding-block: var(--s-7);
   }
-  /* The panel's words sit just above the slanted edge, without the genres, which the music
-     section lists anyway. */
+  /* The panel's words sit just above its edge, without the genres, which the music section
+     lists anyway. */
   .intro-art .inner {
     top: auto;
-    bottom: calc(3.5rem + var(--s-3));
+    bottom: var(--s-6);
     translate: none;
   }
   .intro-art .chips {

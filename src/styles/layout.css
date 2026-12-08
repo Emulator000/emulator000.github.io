@@ -225,23 +225,52 @@
   .js .nav:not([data-open]) ul {
     display: none;
   }
+  /* On phones nothing is pinned behind the menu, so on the home page too it sits on a frosted
+     bar, in the colours of the chapter being read, and text never shows through it. */
+  .home-page .nav[data-era]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-bottom: 1px solid color-mix(in oklab, var(--nav-ink) 12%, transparent);
+    background: color-mix(in oklab, var(--nav-bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  .home-page .nav[data-era] :is(.home, .menu) {
+    background: none;
+    backdrop-filter: none;
+  }
+  /* Open, the menu is one surface with the bar: a full-width sheet straight under it, in the
+     same colour, its links divided by hairlines, the switches on the last line. */
   .js .nav[data-open] ul {
     position: absolute;
     top: 100%;
-    inset-inline: 0;
+    inset-inline: calc(50% - 50vw);
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: auto auto 1fr;
     gap: 0 var(--s-2);
     margin: 0;
-    padding: var(--s-2);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-m);
+    padding: 0 0 var(--s-4);
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
     background: var(--nav-bg);
     backdrop-filter: none;
-    box-shadow: var(--shadow);
+    box-shadow: 0 18px 30px -24px rgb(0 0 0 / 0.35);
   }
-  .js .home-page .nav[data-open] ul {
-    inset-inline: 1.25rem;
+  .js .nav[data-open]::before {
+    background: var(--nav-bg);
+  }
+  /* Behind the open menu the page is dimmed, and holds still; a tap on it closes the menu. */
+  .js .nav[data-open]::after {
+    content: '';
+    position: fixed;
+    z-index: -2;
+    inset: 0;
+    background: rgb(0 0 0 / 0.35);
+  }
+  html[data-menu-open] {
+    overflow: hidden;
   }
   .js .nav[data-open] li {
     grid-column: 1 / -1;
@@ -251,21 +280,37 @@
   }
   .js .nav[data-open] ul a:not(.lang) {
     display: block;
-    padding: 0.7rem 0.8rem;
-    border-radius: 10px;
+    padding: 0.85rem 1.25rem;
+    border-top: 1px solid color-mix(in oklab, var(--nav-ink) 9%, transparent);
     font-size: var(--step-0);
+    color: var(--nav-ink);
   }
-  .js .nav[data-open] ul a:not(.lang):hover {
-    background: color-mix(in oklab, currentColor 7%, transparent);
+  .js .nav[data-open] ul a[aria-current]:not(.lang) {
+    box-shadow: inset 3px 0 0 var(--moss);
   }
-  /* The language and the theme share the last line, on the right. */
+  /* The language and the theme share the last line, on the left under the links. */
   .js .nav[data-open] li:has(.lang) {
-    grid-column: 2;
-    margin: var(--s-2) 0 var(--s-1);
+    grid-column: 1;
+    margin: var(--s-3) 0 0 1.25rem;
   }
   .js .nav[data-open] li:has(.theme) {
-    grid-column: 3;
-    margin: var(--s-2) 0 var(--s-1);
+    grid-column: 2;
+    margin: var(--s-3) 0 0;
+  }
+  /* On phones nothing is pinned behind the menu, so on the home page too it sits on a frosted
+     bar, in the colours of the chapter being read, and text never shows through it. */
+  .home-page .nav[data-era]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-bottom: 1px solid color-mix(in oklab, var(--nav-ink) 12%, transparent);
+    background: color-mix(in oklab, var(--nav-bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  .home-page .nav[data-era] :is(.home, .menu) {
+    background: none;
+    backdrop-filter: none;
   }
 }
 

@@ -30,6 +30,19 @@ import { ROOM_QUALITY, ROOM_RENDERER } from './quality.ts';
 type Renderer = Awaited<ReturnType<typeof createRenderer>>['renderer'];
 type Mesh = ReturnType<Renderer['createMesh']>;
 type Texture = ReturnType<Renderer['createSurfaceTexture']>;
+
+/**
+ * A canvas to draw a texture on, with its 2D context already made. WebGPU cannot read a canvas
+ * that has never had a context ("fails extracting valid resource from external image"), and
+ * the room makes some textures before anything is painted on them. WebGL2 never minded.
+ */
+function drawingCanvas(width: number, height: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext('2d');
+  return canvas;
+}
 type Vec3 = [number, number, number];
 
 export interface RoomHandle {
@@ -361,12 +374,8 @@ export async function createRoom(
   identity.updateWorld();
 
   // The screen and the window are textured from canvases.
-  const screenCanvas = document.createElement('canvas');
-  screenCanvas.width = 1024;
-  screenCanvas.height = 640;
-  const windowCanvas = document.createElement('canvas');
-  windowCanvas.width = 512;
-  windowCanvas.height = 400;
+  const screenCanvas = drawingCanvas(1024, 640);
+  const windowCanvas = drawingCanvas(512, 400);
   let screenTexture = renderer.createSurfaceTexture(screenCanvas, { colorSpace: 'srgb' });
   /** Gives the screen canvas the shape of the screen it is painted for, so nothing on it stretches. */
   const fitScreen = (part: Part) => {
@@ -520,9 +529,7 @@ export async function createRoom(
   ];
   const chosen = createPointLightBuffer(renderer.shadedLights);
   // The gaming PC's glass is painted like the window: a small canvas, a texture, repainted often.
-  const rgbCanvas = document.createElement('canvas');
-  rgbCanvas.width = 192;
-  rgbCanvas.height = 420;
+  const rgbCanvas = drawingCanvas(192, 420);
   const rgbTexture = renderer.createSurfaceTexture(rgbCanvas, { colorSpace: 'srgb' });
   let rgbPainted = -1;
 
@@ -742,9 +749,14 @@ export async function createRoom(
 
   // Pointer: drag to orbit, a short tap picks. Listened on the stage, because the engine may lay
   // its own elements over the canvas.
+  // The room is dragged from its canvas, wherever the page has put it (on phones it moves into
+  // the chapter being read), or from anywhere in the band it started in.
   const surface = canvas.parentElement ?? canvas;
-  surface.addEventListener('pointerdown', (e) => {
-    if (e.target instanceof Element && e.target.closest('a, button, .stage-note')) return;
+  addEventListener('pointerdown', (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+    if (target !== canvas && !surface.contains(target)) return;
+    if (target.closest('a, button, .stage-note')) return;
     dragging = true;
     moved = 0;
     lastX = e.clientX;

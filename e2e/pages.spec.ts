@@ -190,3 +190,72 @@ test('the set plays silent; its sound switch shows once it plays and turns the s
   expect(await video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(false);
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('with a real scrollbar showing, nothing overflows sideways', async ({
+  playwright,
+  baseURL,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'phones draw their scrollbars over the page');
+  // Desktop browsers count the scrollbar inside 100vw; headless ones hide it unless asked.
+  const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  const page = await browser.newPage({ viewport: { width: 330, height: 700 } });
+  for (const path of ['/', '/it/', '/projects/', '/writing/building-software-with-ai-agents/']) {
+    await page.goto(`${baseURL}${path}`);
+    const { scroll, client } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(scroll, path).toBeLessThanOrEqual(client);
+  }
+  await browser.close();
+});
+
+test('on a phone the first screen splits evenly, developer on top, and the room scrolls away', async ({
+  browser,
+  baseURL,
+}) => {
+  for (const viewport of [
+    { width: 412, height: 839 },
+    { width: 375, height: 667 },
+  ]) {
+    const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    await page.goto(`${baseURL}/`);
+    const split = await page.evaluate(() => ({
+      dev: document.querySelector('.intro-dev')!.getBoundingClientRect(),
+      band: document.querySelector('.stage')!.getBoundingClientRect(),
+      role: document.querySelector('.intro-dev .role')!.getBoundingClientRect().top,
+      menu: document.querySelector('header.nav')!.getBoundingClientRect().bottom,
+      chips: document.querySelector('.intro-dev .chips')!.getBoundingClientRect().bottom,
+      screen: innerHeight,
+    }));
+    const at = `${viewport.height}`;
+    // The developer's half on top, clear of the menu; the producer's half below; the edge across the middle.
+    expect(split.dev.top, at).toBeLessThan(2);
+    expect(split.role, at).toBeGreaterThan(split.menu);
+    expect(split.chips, at).toBeLessThanOrEqual(split.screen / 2);
+    expect(Math.abs(split.band.top - split.screen / 2), at).toBeLessThan(2);
+    expect(Math.abs(split.band.bottom - split.screen), at).toBeLessThan(2);
+    // Nothing pinned while reading: the room scrolls away with the page.
+    await page.evaluate(() =>
+      document.getElementById('y2017')!.scrollIntoView({ behavior: 'instant' }),
+    );
+    const band = await page.evaluate(
+      () => document.querySelector('.stage')!.getBoundingClientRect().bottom,
+    );
+    expect(band, at).toBeLessThan(0);
+    await context.close();
+  }
+});
+
+test('while the phone menu is open the page underneath holds still', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the menu folds behind its button only on phones');
+  await page.goto('/projects/');
+  await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
+  // A plain click: Playwright's own would first scroll the pinned bar into view.
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('button.menu')!.click());
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => Math.round(scrollY))).toBe(600);
+});

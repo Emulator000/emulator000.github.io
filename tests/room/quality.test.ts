@@ -11,10 +11,9 @@ test('the room keeps its shadows and a sharp picture on high-density screens', (
   expect(ROOM_QUALITY.maxDevicePixelRatio).toBeGreaterThanOrEqual(2);
 });
 
-test('the room draws with WebGL2, the backend every test, still and preview has run on', async () => {
+test('the room asks for WebGPU first, and the engine falls back to WebGL2 by itself', async () => {
   const { ROOM_RENDERER } = await import('../../src/room/quality.ts');
-  // WebGPU only shows up on secure pages, so the LAN preview and the tests never reached it;
-  // the live site did, and on some Linux drivers it never drew a frame.
-  expect(ROOM_RENDERER.preferWebGpu).toBe(false);
+  // e2e/room.spec.ts runs the room on WebGPU (SwiftShader) to keep this path tested.
+  expect(ROOM_RENDERER.preferWebGpu).toBe(true);
   expect(ROOM_RENDERER.splash).toBe(false);
 });

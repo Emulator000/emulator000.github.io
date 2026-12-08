@@ -101,10 +101,20 @@ describe('pages', async () => {
     expect(dev.indexOf('class="code-bg"')).toBeLessThan(dev.indexOf('<h1'));
   });
 
+  test('on phones every chapter shows its own desk: a picture of its era, loaded only when near', () => {
+    for (const era of ['2026', '2025', '2023', '2017', '2015', '2010', '2007', '2005']) {
+      const start = home.indexOf(`<section class="chapter" id="y${era}"`);
+      const chapter = home.slice(start, home.indexOf('</section>', start));
+      expect(chapter, era).toContain(
+        `<div class="scene"><img src="/images/room/${era}-640.webp" srcset="/images/room/${era}-640.webp 640w, /images/room/${era}.webp 968w" sizes="100vw" width="968" height="1150" alt="" loading="lazy" decoding="async"></div>`,
+      );
+    }
+  });
+
   test('every chapter opens with its own icon, above the date line', () => {
     const icons = new Map<string, string>();
     for (const [, era, name] of home.matchAll(
-      /<section class="chapter" id="y(\d{4})"[^>]*>\s*<span class="mark" aria-hidden="true"><svg class="icon icon-([a-z-]+)"[^]*?<\/span>\s*<p class="when">/g,
+      /<section class="chapter" id="y(\d{4})"[^>]*>\s*(?:<div class="scene">.*?<\/div>\s*)?<span class="mark" aria-hidden="true"><svg class="icon icon-([a-z-]+)"[^]*?<\/span>\s*<p class="when">/g,
     ))
       icons.set(era!, name!);
     expect([...icons.keys()]).toEqual([

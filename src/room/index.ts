@@ -1,7 +1,8 @@
 import type { StoryProgress } from '../client/story.ts';
 import { currentTheme } from '../client/theme.ts';
 import type { EraId } from '../content/types.ts';
-import { ERAS } from './eras.ts';
+import { ERAS, READING_ORDER } from './eras.ts';
+import { bestHost } from './host.ts';
 import { SCREEN_LOOK, paintCode, paintDaw } from './paint.ts';
 import { type Part, roomParts } from './layout.ts';
 import { initHints, learn } from './hints.ts';
@@ -20,6 +21,8 @@ declare global {
 
 export interface Mounted {
   room: RoomHandle;
+  /** The room's canvas: in its band, or on phones in the chapter being read. */
+  canvas: HTMLCanvasElement;
   onPick(listener: (part: Part) => void): void;
   /** The computer keys of the era on screen, so typing can press them. */
   onKeyParts(listener: (parts: Part[]) => void): void;
@@ -61,22 +64,61 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
   addEventListener('theme:change', (e) =>
     room.setTheme((e as CustomEvent<'light' | 'dark'>).detail),
   );
+  // On phones the one live room moves into the chapter being read and shows that chapter's
+  // desk; the chapter's picture stays underneath, so no box is ever empty. Back at the top, the
+  // room returns to its band.
+  const phone = matchMedia('(max-width: 640px)');
+  const scenes = [...document.querySelectorAll<HTMLElement>('.chapter .scene')];
+  let hosted: HTMLElement | null = null;
+  const chapterPosition = (scene: HTMLElement) => {
+    const era = scene.closest<HTMLElement>('.chapter')?.dataset.era as EraId | undefined;
+    return era ? READING_ORDER.indexOf(era) + 0.5 : 0;
+  };
+  let storyPosition = 0;
+  const place = () => {
+    const index =
+      phone.matches && !stillEra
+        ? bestHost(
+            scenes.map((s) => s.getBoundingClientRect()),
+            innerHeight,
+          )
+        : -1;
+    const host = index >= 0 ? scenes[index]! : null;
+    if (host === hosted) return;
+    if (host) host.append(canvas);
+    else stage.prepend(canvas);
+    hosted = host;
+    room.setPosition(host ? chapterPosition(host) : storyPosition);
+  };
   if (!stillEra) {
-    addEventListener('story:progress', (e) =>
-      room.setPosition((e as CustomEvent<StoryProgress>).detail.position),
-    );
+    addEventListener('story:progress', (e) => {
+      storyPosition = (e as CustomEvent<StoryProgress>).detail.position;
+      if (!hosted) room.setPosition(storyPosition);
+    });
+    let queued = false;
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        place();
+      });
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    phone.addEventListener('change', schedule);
   } else {
     stage.dataset.still = '';
   }
 
-  // Draw only while the stage is on screen and the tab is visible.
+  // Draw only while the room's canvas is on screen, wherever it sits, and the tab is visible.
   let onScreen = true;
   const sync = () =>
     onScreen && document.visibilityState === 'visible' ? room.resume() : room.pause();
   new IntersectionObserver(([entry]) => {
     onScreen = entry?.isIntersecting ?? true;
     sync();
-  }).observe(stage);
+  }).observe(canvas);
   document.addEventListener('visibilitychange', sync);
 
   // The room fades in over the still only once its screen pictures are in and a few frames are
@@ -125,6 +167,7 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
 
   const mounted: Mounted = {
     room,
+    canvas,
     onPick: (listener) => listeners.push(listener),
     onKeyParts: (listener) => {
       let era: EraId | null = null;

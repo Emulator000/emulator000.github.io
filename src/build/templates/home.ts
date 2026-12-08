@@ -42,6 +42,7 @@ const CHAPTER_ICON: Record<EraId, IconName> = {
 
 function chapter(c: Chapter): SafeHtml {
   return html`<section class="chapter" id="y${c.era}" data-era="${c.era}" aria-labelledby="t${c.era}">
+<div class="scene"><img src="/images/room/${c.era}-640.webp" srcset="/images/room/${c.era}-640.webp 640w, /images/room/${c.era}.webp 968w" sizes="100vw" width="968" height="1150" alt="" loading="lazy" decoding="async"></div>
 <span class="mark" aria-hidden="true">${icon(CHAPTER_ICON[c.era])}</span>
 <p class="when">${c.years}, ${c.place}</p>
 <h2 id="t${c.era}">${c.title}</h2>

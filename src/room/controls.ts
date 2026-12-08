@@ -97,7 +97,9 @@ export function attachControls(mounted: Mounted, stage: HTMLElement, synth: Synt
 
   // A click anywhere off the canvas hands the keyboard back to the page.
   addEventListener('pointerdown', (e) => {
-    if (mode !== 'page' && !(e.target instanceof Node && stage.contains(e.target))) setMode('page');
+    const inRoom =
+      e.target instanceof Node && (stage.contains(e.target) || e.target === mounted.canvas);
+    if (mode !== 'page' && !inRoom) setMode('page');
   });
 
   addEventListener('keydown', (e) => {
