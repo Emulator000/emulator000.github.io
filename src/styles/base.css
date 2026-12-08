@@ -1,0 +1,186 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+/* Hidden means hidden, whatever display a component gives itself. */
+[hidden] {
+  display: none !important;
+}
+* {
+  margin: 0;
+}
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: var(--s-6);
+  transition:
+    background-color var(--quick) var(--ease),
+    color var(--quick) var(--ease);
+}
+body {
+  font: var(--text-weight) var(--step-0) / 1.72 var(--font-text);
+  overflow-x: clip;
+}
+img,
+svg,
+canvas,
+video {
+  display: block;
+  max-width: 100%;
+}
+/* An image keeps its own proportions. Only boxes that crop on purpose use object-fit. */
+img {
+  height: auto;
+}
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition:
+    color var(--quick) var(--ease),
+    text-decoration-color var(--quick) var(--ease);
+}
+a:hover {
+  color: var(--moss);
+  text-decoration-color: var(--moss);
+}
+:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+strong,
+b {
+  font-weight: 500;
+}
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: var(--s-4);
+  top: -4rem;
+  z-index: 20;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+}
+.skip:focus {
+  top: var(--s-4);
+}
+.wrap {
+  width: min(var(--page), 100% - 2.5rem);
+  margin-inline: auto;
+}
+.grid {
+  display: grid;
+  grid-template-columns: var(--col-margin) var(--col-text) var(--col-aside);
+  column-gap: var(--gutter);
+}
+.grid > * {
+  grid-column: 2;
+}
+.grid > .in-margin {
+  grid-column: 1;
+}
+.grid > .in-aside {
+  grid-column: 3;
+  align-self: start;
+  grid-row-end: span 3;
+}
+.grid > .wide {
+  grid-column: 2 / 4;
+}
+.grid > .full {
+  grid-column: 1 / 4;
+}
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid > *,
+  .grid > .in-margin,
+  .grid > .in-aside,
+  .grid > .wide,
+  .grid > .full {
+    grid-column: 1;
+    grid-row-end: auto;
+  }
+  .wrap {
+    width: min(var(--col-text), 100% - 2.5rem);
+  }
+}
+@media (max-width: 640px) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Icons sit on the text's baseline and take its colour. */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.25em;
+}
+
+/* Scrollbars: thin, a quiet thumb in the page's own ink, no track. They follow the theme. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--ink) 28%, transparent) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink) 28%, transparent) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--ink) 45%, transparent);
+}
+
+/* Selection is translucent: with tight display lines, one line's highlight can sit over the
+   letters of the line above, and they must still show through. */
+::selection {
+  background: color-mix(in oklab, var(--moss) 24%, transparent);
+}
+.story ::selection {
+  background: color-mix(in oklab, var(--story-accent) 30%, transparent);
+}
+:is(.intro-art, .music) ::selection {
+  background: rgb(255 122 102 / 0.34);
+  color: #fff;
+}

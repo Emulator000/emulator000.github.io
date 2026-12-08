@@ -1,0 +1,9 @@
+.idea
+_site
+.local/
+.superpowers/
+node_modules/
+dist/
+test-results/
+playwright-report/
+.playwright-mcp/

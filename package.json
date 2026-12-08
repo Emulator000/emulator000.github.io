@@ -1,0 +1,43 @@
+{
+  "name": "dariocancelliere.it",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal site of Dario Cancelliere",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsx scripts/build.ts",
+    "preview": "vite preview --outDir dist",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "lint": "oxlint && prettier --check .",
+    "format": "prettier --write .",
+    "privacy": "tsx scripts/privacy.ts",
+    "budget": "tsx scripts/budget.ts",
+    "typecheck": "tsc --noEmit",
+    "serve": "tsx scripts/serve.ts"
+  },
+  "dependencies": {
+    "@driftengine/audio": "^4.14.4",
+    "@driftengine/core": "^4.14.4"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "jsdom": "^31.0.1",
+    "marked": "^18.4.0",
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.2",
+    "simple-icons": "^16.40.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}

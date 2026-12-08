@@ -1,0 +1,12 @@
+name: Draft from a LinkedIn post
+description: Paste a public post's address and a draft note will arrive as a pull request.
+title: 'LinkedIn post'
+labels: [linkedin]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Post address
+      description: The public address of the post, like https://www.linkedin.com/posts/...
+    validations:
+      required: true

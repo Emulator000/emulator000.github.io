@@ -1,0 +1,78 @@
+/* Long text: posts and the 404. */
+
+.prose {
+  padding-top: var(--s-8);
+}
+.prose header {
+  margin-bottom: var(--s-7);
+}
+.prose header h1 {
+  font: 600 var(--step-3) / 1.08 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.prose header time {
+  display: block;
+  margin-bottom: var(--s-3);
+  font: 400 0.875rem / 1 var(--font-mono);
+  color: var(--faint);
+}
+.prose .body > * + * {
+  margin-top: var(--s-4);
+}
+.prose .body h2 {
+  margin-top: var(--s-7);
+  font: 600 var(--step-2) / 1.2 var(--font-display);
+}
+.prose .body h3 {
+  margin-top: var(--s-6);
+  font: 500 var(--step-1) / 1.3 var(--font-text);
+}
+.prose .body ul,
+.prose .body ol {
+  padding-left: 1.3rem;
+}
+.prose .body li + li {
+  margin-top: var(--s-2);
+}
+.prose .body blockquote {
+  padding-left: var(--s-5);
+  border-left: 2px solid var(--moss);
+  color: var(--muted);
+}
+.prose .body pre {
+  overflow-x: auto;
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--radius-m);
+  background: var(--sunk);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.prose .body pre code {
+  font-size: inherit;
+}
+.prose .body :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--sunk);
+}
+.prose .body img {
+  border-radius: var(--radius-m);
+}
+.prose .body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+.prose .body th,
+.prose .body td {
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+.prose .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-top: var(--s-8);
+  font-size: var(--step--1);
+}

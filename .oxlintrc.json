@@ -1,0 +1,6 @@
+{
+  "ignorePatterns": [".local/**", ".superpowers/**", "dist/**", "node_modules/**", "public/**"],
+  "rules": {
+    "no-unused-vars": "error"
+  }
+}

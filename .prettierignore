@@ -1,0 +1,7 @@
+.local/
+.superpowers/
+dist/
+node_modules/
+public/
+package-lock.json
+content/

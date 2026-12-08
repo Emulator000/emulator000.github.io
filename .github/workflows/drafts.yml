@@ -1,0 +1,62 @@
+name: Drafts
+
+# Every morning, and whenever a LinkedIn post is shared through the issue form, draft short notes
+# and open a pull request. Nothing is published until the pull request is merged.
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+
+concurrency:
+  group: drafts
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    # Waits, without failing, until the Claude API identity is set up (the two repository variables).
+    if: vars.ANTHROPIC_FEDERATION_RULE_ID != '' && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'linkedin'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Identity token for the Claude API
+        run: |
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=anthropic" | jq -r .value > "$RUNNER_TEMP/anthropic-oidc"
+      - name: Configure git
+        run: |
+          git config user.name "${{ github.repository_owner }}"
+          git config user.email "${{ github.repository_owner }}@users.noreply.github.com"
+      - name: Draft
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SITE_FORBIDDEN_TERMS: ${{ secrets.SITE_FORBIDDEN_TERMS }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_IDENTITY_TOKEN_FILE: ${{ runner.temp }}/anthropic-oidc
+          POST_URL: ${{ github.event.issue.body }}
+        run: |
+          if [ "${{ github.event_name }}" = "issues" ]; then
+            url=$(printf '%s' "$POST_URL" | grep -oE 'https://(www\.)?linkedin\.com/(posts|feed/update)/[^ )]+' | head -1)
+            npx tsx scripts/pipeline/main.ts --linkedin "$url"
+          else
+            npx tsx scripts/pipeline/main.ts
+          fi
+      - name: Close the request
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh issue close ${{ github.event.issue.number }} --comment "Drafted. Look for the pull request."

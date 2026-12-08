@@ -1,0 +1,603 @@
+/* Sections after the story: projects, path, writing. Plus the frames and notes they share. */
+
+.section {
+  padding-top: var(--s-10);
+}
+.section-head h2,
+.page-head h1 {
+  font: 600 var(--step-3) / 1.05 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.page-head {
+  padding-top: var(--s-9);
+}
+.section-head .intro,
+.page-head .intro {
+  margin-top: var(--s-3);
+  color: var(--muted);
+}
+.subhead {
+  margin-top: var(--s-7);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* The one project that gets the most room. */
+.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: var(--s-6);
+  align-items: center;
+  margin-top: var(--s-6);
+  padding: var(--s-5);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.featured .who {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.featured .who img {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 12px;
+}
+.featured h2,
+.featured h3 {
+  font: 600 var(--step-2) / 1.1 var(--font-display);
+}
+.featured .role {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+.featured p {
+  margin-top: var(--s-4);
+}
+.featured .go {
+  display: inline-block;
+  margin-top: var(--s-4);
+  font-size: var(--step--1);
+}
+.featured .shot {
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+/* Current work: a quiet row each, with a small window onto the thing itself. */
+.work {
+  padding: 0;
+  list-style: none;
+}
+.work > li {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr) auto;
+  /* The picture is taller than the name: the extra height goes under the summary, not above it. */
+  grid-template-rows: auto 1fr;
+  gap: var(--s-2) var(--s-5);
+  align-items: start;
+  padding-block: var(--s-5);
+  border-bottom: 1px solid var(--rule);
+}
+.work .thumb {
+  grid-row: 1 / span 2;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  box-shadow: 0 0 0 1px var(--rule);
+  background: var(--sunk);
+}
+.work .thumb img {
+  width: 100%;
+}
+.work h3 {
+  font: 500 var(--step-0) / 1.3 var(--font-text);
+}
+.work h3 a {
+  text-decoration: none;
+}
+.work h3 a:hover {
+  text-decoration: underline;
+}
+.work p {
+  grid-column: 2;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.work .meta {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  text-align: right;
+  font-size: var(--step--2);
+  line-height: 1.7;
+  color: var(--faint);
+}
+
+/* What came before: names and years, nothing more. */
+.earlier {
+  margin-top: var(--s-4);
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+.earlier > li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--s-4);
+  padding-block: var(--s-2);
+}
+.earlier .years {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--faint);
+}
+.earlier b {
+  color: var(--ink);
+}
+
+/* Path: the roles as a commit graph, with the companies' marks on it. */
+.path {
+  margin-top: var(--s-6);
+  padding: 0;
+  list-style: none;
+}
+.path li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: var(--s-5);
+  padding-bottom: var(--s-7);
+}
+.path li::before {
+  content: '';
+  position: absolute;
+  left: calc(9.625rem - 1px);
+  top: 1rem;
+  bottom: -0.4rem;
+  width: 2px;
+  background: var(--rule);
+}
+.path li:last-child::before {
+  display: none;
+}
+/* Each company's mark sits on its own white tile, the same size, whatever its own background. */
+.path .node {
+  position: absolute;
+  left: 8.25rem;
+  top: -0.1rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.2rem;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 0 0 5px var(--rule);
+}
+.path .node.dot {
+  left: 9.225rem;
+  top: 0.55rem;
+  padding: 0;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--moss);
+}
+.path li.now .node {
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 0 0 6px var(--moss);
+}
+.path time {
+  padding-right: 1.6rem;
+  text-align: right;
+  font: 400 0.875rem / 1.9 var(--font-mono);
+  color: var(--faint);
+}
+.path .what {
+  padding-left: 3.25rem;
+}
+.path h3 {
+  font: 500 var(--step-0) / 1.4 var(--font-text);
+}
+.path h3 span {
+  font-weight: var(--text-weight);
+  color: var(--muted);
+}
+.path p {
+  margin-top: 0.15rem;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+/* Writing. */
+.posts {
+  margin-top: var(--s-4);
+  padding: 0;
+  list-style: none;
+}
+.posts li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr auto;
+  gap: var(--s-5);
+  align-items: baseline;
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--rule);
+}
+.posts time {
+  font: 400 0.875rem / 1 var(--font-mono);
+  color: var(--faint);
+}
+.posts a {
+  text-decoration: none;
+}
+.posts a:hover {
+  text-decoration: underline;
+}
+.posts .lang {
+  font-size: var(--step--2);
+  color: var(--faint);
+}
+.more {
+  display: inline-block;
+  margin-top: var(--s-5);
+  font-size: var(--step--1);
+}
+
+/* Framed artifacts and margin notes. */
+.frame {
+  margin-top: var(--s-6);
+  padding: var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.frame img {
+  width: 100%;
+  border-radius: calc(var(--radius-m) - var(--s-3) + 2px);
+}
+.frame figcaption {
+  padding: var(--s-3) var(--s-2) var(--s-1);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.note {
+  padding-top: 0.35rem;
+  font-size: var(--step--1);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+@media (max-width: 1100px) {
+  .featured {
+    grid-template-columns: 1fr;
+  }
+  .note.in-aside {
+    margin-top: var(--s-4);
+    padding: var(--s-4);
+    border-radius: var(--radius-m);
+    background: var(--sunk);
+  }
+}
+@media (max-width: 640px) {
+  .work > li {
+    grid-template-columns: 1fr;
+  }
+  .work .thumb,
+  .work p,
+  .work .meta {
+    grid-column: 1;
+    grid-row: auto;
+    text-align: left;
+  }
+  .earlier > li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .path li {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-left: 3.75rem;
+  }
+  .path li::before {
+    left: calc(1.375rem - 1px);
+  }
+  .path .node {
+    left: 0;
+  }
+  .path .node.dot {
+    left: 0.975rem;
+  }
+  .path time {
+    padding: 0;
+    text-align: left;
+  }
+  .path .what {
+    padding-left: 0;
+  }
+  .posts li {
+    grid-template-columns: 1fr auto;
+  }
+  .posts time {
+    grid-column: 1 / -1;
+  }
+}
+
+/* What I work with: a tile per technology; its note opens under the group. */
+.tech-group + .tech-group {
+  margin-top: var(--s-6);
+}
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.9rem 0.45rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step--1);
+  cursor: pointer;
+  transition:
+    border-color var(--quick) var(--ease),
+    background-color var(--quick) var(--ease);
+}
+.tile .logo,
+.tile .icon {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: none;
+  vertical-align: 0;
+  transition: color var(--quick) var(--ease);
+}
+.tile .mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding-inline: 0.2rem;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  font: 700 0.62rem / 1 var(--font-mono);
+  letter-spacing: 0.02em;
+}
+.tile:hover {
+  border-color: color-mix(in oklab, var(--ink) 40%, transparent);
+}
+.tile[aria-expanded='true'] {
+  border-color: var(--brand, var(--moss));
+  background: color-mix(in oklab, var(--brand, var(--moss)) 9%, var(--surface));
+}
+.tile[aria-expanded='true'] .logo {
+  color: var(--brand, var(--ink));
+}
+.tech-notes {
+  margin-top: var(--s-3);
+}
+.tech-note {
+  max-width: var(--col-text);
+  padding: var(--s-3) var(--s-4);
+  border-left: 2px solid var(--moss);
+}
+.tech-note + .tech-note {
+  margin-top: var(--s-2);
+}
+.tech-note h4 {
+  font: 500 var(--step--1) / 1.4 var(--font-text);
+}
+.tech-note p {
+  margin-top: 0.15rem;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+/* With the script on, the notes are closed from the first paint: nothing jumps when it starts. */
+.js .tech-group:not([data-ready]) .tech-note {
+  display: none;
+}
+.tech-group[data-ready] .tech-note:not([hidden]) {
+  animation: note-in 220ms var(--ease);
+}
+@keyframes note-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.35rem;
+  }
+}
+
+/* Drawn names: letter outlines that sit in the text like words. */
+.nowrap {
+  white-space: nowrap;
+}
+.drawn {
+  display: inline-block;
+  fill: currentColor;
+}
+.drawn.inline {
+  height: 1.25em;
+  vertical-align: -0.25em;
+}
+.to-music {
+  color: var(--story-ink);
+  text-decoration: none;
+}
+.to-music:hover .drawn {
+  color: var(--story-accent);
+}
+
+/* Music: its own world, in the avatar's colours, the same in both themes. Two columns that
+   balance: the avatar on the left; the name, the numbers and the story on the right. */
+.music {
+  margin-top: var(--s-10);
+  margin-inline: calc(50% - 50vw);
+  padding: var(--s-9) max(1.25rem, calc((100vw - var(--page)) / 2));
+  background:
+    radial-gradient(55% 75% at 18% 35%, rgb(178 28 24 / 0.32), transparent 72%),
+    radial-gradient(40% 60% at 85% 90%, rgb(120 16 32 / 0.22), transparent 70%), #141012;
+  color: #f3eeec;
+}
+.music-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  gap: var(--s-8);
+  align-items: center;
+}
+.music .avatar {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-m);
+  background: linear-gradient(145deg, #2a0b0e, #8f1d1d 55%, #e2492f);
+  box-shadow: 0 40px 90px -40px rgb(226 52 36 / 0.65);
+}
+.music h2 {
+  font: 500 var(--step-1) / 1.2 var(--font-text);
+  color: #c9bcb8;
+}
+.music .alias {
+  margin-top: var(--s-2);
+}
+.music .alias .drawn {
+  display: block;
+  width: min(30rem, 100%);
+  height: auto;
+}
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-7);
+  margin-top: var(--s-5);
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+  color: #c9bcb8;
+}
+.figures b {
+  display: block;
+  font: 600 var(--step-3) / 1.05 var(--font-display);
+  color: #fff;
+}
+.music .body {
+  max-width: 40rem;
+  margin-top: var(--s-6);
+  color: #ddd5d2;
+}
+.music .body p + p {
+  margin-top: var(--s-4);
+}
+.music .body a {
+  color: #fff;
+  text-decoration-color: #ff5a46;
+}
+.music .body a:hover {
+  color: #ff8a7a;
+}
+.music a:focus-visible {
+  outline-color: #ff8a7a;
+}
+@media (max-width: 900px) {
+  .music-inner {
+    grid-template-columns: 1fr;
+    gap: var(--s-6);
+  }
+  .music .avatar {
+    width: min(18rem, 70%);
+  }
+}
+
+/* Lists of technologies (and genres): small chips, each with its mark, never a sentence. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid color-mix(in oklab, currentColor 22%, transparent);
+  border-radius: 8px;
+  font-size: var(--step--1);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.chip :is(.logo, .icon) {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+  vertical-align: 0;
+}
+.chip .mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.05em;
+  height: 1.05em;
+  padding-inline: 0.15em;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  font: 700 0.55em / 1 var(--font-mono);
+}
+.work .meta {
+  display: grid;
+  justify-items: end;
+  gap: var(--s-2);
+}
+.work .meta .chips {
+  justify-content: flex-end;
+}
+.work .meta .chip {
+  font-size: var(--step--2);
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .work .meta {
+    justify-items: start;
+  }
+  .work .meta .chips {
+    justify-content: flex-start;
+  }
+}
+
+/* The music name, linked: it keeps the colour of the text it sits in, and lights on hover. */
+.alias-link,
+.alias-mark {
+  color: inherit;
+}
+.alias-link:hover,
+.alias-mark:hover {
+  color: #ff7a66;
+}
+
+/* A quiet tag after a company's name in the work list. */
+.path .unicorn {
+  display: inline-block;
+  margin-left: 0.35em;
+  padding: 0.1em 0.55em;
+  border: 1px solid color-mix(in oklab, var(--moss) 45%, transparent);
+  border-radius: 999px;
+  font-size: var(--step--2);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--moss);
+  vertical-align: 0.2em;
+}

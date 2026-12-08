@@ -1,0 +1,22 @@
+[
+  {
+    "id": 77,
+    "name": "v1.2.0",
+    "tag_name": "v1.2.0",
+    "html_url": "https://github.com/Emulator000/old/releases/tag/v1.2.0",
+    "body": "Faster startup.",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-04T12:00:00Z"
+  },
+  {
+    "id": 78,
+    "name": "v1.1.0",
+    "tag_name": "v1.1.0",
+    "html_url": "https://github.com/Emulator000/old/releases/tag/v1.1.0",
+    "body": "Older.",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-10-01T12:00:00Z"
+  }
+]

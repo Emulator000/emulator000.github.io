@@ -1,0 +1,209 @@
+/* Nav and footer. */
+
+/* The menu stays at the top on every page. Its two pills take the page's colours, or on the
+   home page the colours of the chapter being read (set by the story script as data-era). */
+.nav {
+  --nav-bg: var(--bg);
+  --nav-ink: var(--ink);
+  --nav-muted: var(--muted);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  color: var(--nav-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+  padding-block: var(--s-5);
+  font-size: var(--step--1);
+}
+.nav .home {
+  margin-left: -0.9rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--nav-bg) 72%, transparent);
+  backdrop-filter: blur(10px);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav ul {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  margin-right: -0.3rem;
+  padding: 0.3rem 0.3rem 0.3rem 1.1rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--nav-bg) 72%, transparent);
+  backdrop-filter: blur(10px);
+  list-style: none;
+  color: var(--nav-muted);
+}
+.nav ul a {
+  text-decoration: none;
+}
+.nav ul a[aria-current] {
+  color: var(--nav-ink);
+}
+/* The language and theme switches: an icon in a round target, the language with its code. */
+.nav .lang,
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.5rem;
+  padding: 0 0.7rem;
+  border: 1px solid color-mix(in oklab, currentColor 22%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: 500 var(--step--2) / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--quick) var(--ease),
+    border-color var(--quick) var(--ease),
+    background-color var(--quick) var(--ease);
+}
+.theme {
+  justify-content: center;
+  width: 2.5rem;
+  padding: 0;
+}
+.nav .lang .icon,
+.theme .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.nav .lang:hover,
+.theme:hover {
+  border-color: currentColor;
+  background: color-mix(in oklab, currentColor 8%, transparent);
+}
+/* The button shows where it goes: the moon in the light theme, the sun in the dark one. */
+/* The two switches are a pair: closer to each other than to the links. */
+.nav ul li:has(.theme) {
+  margin-left: calc(var(--s-2) - var(--s-6));
+}
+.theme:not([data-state='dark']) .icon-sun,
+.theme[data-state='dark'] .icon-moon {
+  display: none;
+}
+/* Off the story the menu sits on a full-width frosted bar, so the page's text never shows
+   between the pills; over the story it floats as two pills on the room. */
+.nav:not([data-era])::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in oklab, var(--nav-bg) 86%, transparent);
+  backdrop-filter: blur(12px);
+}
+.nav:not([data-era]) :is(.home, ul) {
+  background: none;
+  backdrop-filter: none;
+}
+.nav {
+  padding-block: var(--s-3);
+}
+/* On the home page the menu lies over the story instead of above it, and follows its chapters. */
+.home-page .nav {
+  position: fixed;
+  inset: 0 0 auto;
+  width: auto;
+  padding-inline: max(1.25rem, calc((100vw - var(--page)) / 2));
+}
+.home-page .nav[data-era] {
+  --nav-bg: var(--story-bg);
+  --nav-ink: var(--story-ink);
+  --nav-muted: var(--story-muted);
+}
+
+.footer {
+  margin-top: var(--s-10);
+  padding-block: var(--s-8) var(--s-7);
+  border-top: 1px solid var(--rule);
+}
+.footer .write {
+  display: flex;
+  gap: 0.45em;
+  align-items: baseline;
+  font: 500 var(--step-2) / 1.25 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.footer .write .icon {
+  width: 0.9em;
+  height: 0.9em;
+  vertical-align: 0;
+  color: var(--moss);
+  translate: 0 0.1em;
+}
+.footer .write a {
+  text-decoration-color: var(--moss);
+}
+.footer .small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-6);
+  margin-top: var(--s-6);
+  font-size: var(--step--1);
+  color: var(--faint);
+}
+.footer .small ul {
+  display: flex;
+  gap: var(--s-5);
+  padding: 0;
+  list-style: none;
+}
+.footer .small ul a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.footer .credit {
+  margin-top: var(--s-4);
+  font-size: var(--step--2);
+  color: var(--faint);
+}
+
+@media (max-width: 640px) {
+  /* On a phone the nav takes two lines: the name, then the links with the switches at the end. */
+  .nav {
+    flex-wrap: wrap;
+    row-gap: var(--s-3);
+  }
+  .nav ul {
+    flex: 1 1 100%;
+    gap: var(--s-4);
+  }
+  .nav ul li:has(.lang) {
+    margin-left: auto;
+  }
+  .nav ul li:has(.theme) {
+    margin-left: calc(var(--s-2) - var(--s-4));
+  }
+  .nav ul {
+    margin-right: 0;
+  }
+  .nav .hide-small {
+    display: none;
+  }
+  .footer .write {
+    font-size: 1.35rem;
+  }
+}
+
+/* The menu sheds the links that are also sections of the home page as the screen narrows. */
+@media (max-width: 1000px) {
+  .nav .hide-medium {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .nav .hide-tiny {
+    display: none;
+  }
+}

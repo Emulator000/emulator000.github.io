@@ -1,0 +1,171 @@
+/* Tokens. Day is the default for everyone; only the visitor's own switch (data-theme) turns night on. */
+
+@property --story-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1d1c22;
+}
+@property --story-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ecebe7;
+}
+@property --story-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a9a6b0;
+}
+@property --story-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f0b055;
+}
+
+:root {
+  --font-text: 'Lexend', system-ui, sans-serif;
+  --font-display: 'Besley', Georgia, serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+
+  --step--2: 0.875rem;
+  --step--1: 1rem;
+  --step-0: 1.25rem;
+  --step-1: 1.5rem;
+  --step-2: 2rem;
+  --step-3: 2.875rem;
+  --step-4: 4.5rem;
+  --step-5: 5.75rem;
+
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+
+  --col-margin: 9rem;
+  --col-text: 42rem;
+  --col-aside: 17rem;
+  --gutter: 3rem;
+  --page: calc(var(--col-margin) + var(--col-text) + var(--col-aside) + 2 * var(--gutter));
+
+  --radius-s: 6px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --quick: 200ms;
+
+  --night-bg: #1d1c22;
+  --night-surface: #25242b;
+  --night-ink: #ecebe7;
+  --night-muted: #b0adb6;
+  --night-faint: #8e8b96;
+  --night-rule: #34323b;
+  --night-moss: #8cc6a7;
+  --night-lamp: #f0b055;
+
+  --day-bg: #f6f5f2;
+  --day-surface: #fdfcfa;
+  --day-sunk: #efede8;
+  --day-ink: #22252a;
+  --day-muted: #585d65;
+  --day-faint: #6b6f76;
+  --day-rule: #e3e0da;
+  --day-moss: #2e6a4f;
+  --day-lamp: #d4861c;
+}
+
+:root,
+[data-theme='light'] {
+  --bg: var(--day-bg);
+  --surface: var(--day-surface);
+  --sunk: var(--day-sunk);
+  --ink: var(--day-ink);
+  --muted: var(--day-muted);
+  --faint: var(--day-faint);
+  --rule: var(--day-rule);
+  --moss: var(--day-moss);
+  --moss-soft: #e2ede6;
+  --lamp: var(--day-lamp);
+  --lamp-soft: #fbecd6;
+  --text-weight: 360;
+  --shadow: 0 1px 2px rgb(70 50 30 / 0.06), 0 18px 40px -20px rgb(70 50 30 / 0.22);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: var(--night-bg);
+  --surface: var(--night-surface);
+  --sunk: #18171c;
+  --ink: var(--night-ink);
+  --muted: var(--night-muted);
+  --faint: var(--night-faint);
+  --rule: var(--night-rule);
+  --moss: var(--night-moss);
+  --moss-soft: #22312a;
+  --lamp: var(--night-lamp);
+  --lamp-soft: #3a2f22;
+  --text-weight: 330;
+  --shadow: 0 24px 48px -24px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+/* The story has its own light, one palette per era. The last era is daylight unless dark is chosen. */
+[data-era='2005'] {
+  --story-bg: #1d1c22;
+  --story-ink: #ecebe7;
+  --story-muted: #a9a6b0;
+  --story-accent: #f0b055;
+}
+[data-era='2007'] {
+  --story-bg: #1c1a24;
+  --story-ink: #ecebe7;
+  --story-muted: #aaa6b2;
+  --story-accent: #f29b38;
+}
+[data-era='2010'] {
+  --story-bg: #221f26;
+  --story-ink: #edeae6;
+  --story-muted: #ada7b2;
+  --story-accent: #f0b055;
+}
+[data-era='2015'] {
+  --story-bg: #1f2329;
+  --story-ink: #eceef2;
+  --story-muted: #a7adb8;
+  --story-accent: #a9c9df;
+}
+[data-era='2017'] {
+  --story-bg: #24202a;
+  --story-ink: #eeeae6;
+  --story-muted: #b0a8b6;
+  --story-accent: #e9a27a;
+}
+[data-era='2023'] {
+  --story-bg: #1e2127;
+  --story-ink: #ecedef;
+  --story-muted: #a8adb6;
+  --story-accent: #8cc6a7;
+}
+[data-era='2025'] {
+  --story-bg: #1a1418;
+  --story-ink: #f0eaec;
+  --story-muted: #b9adb2;
+  --story-accent: #ff7a66;
+}
+[data-era='2026'] {
+  --story-bg: #f6f5f2;
+  --story-ink: #22252a;
+  --story-muted: #585d65;
+  --story-accent: #2e6a4f;
+}
+[data-theme='dark'] [data-era='2026'],
+[data-theme='dark'][data-era='2026'] {
+  --story-bg: #1e2127;
+  --story-ink: #ecedef;
+  --story-muted: #a8adb6;
+  --story-accent: #8cc6a7;
+}

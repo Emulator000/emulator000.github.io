@@ -1,0 +1,736 @@
+/* The story band: the room stays pinned while the chapters scroll. */
+
+.story {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  column-gap: clamp(2rem, 4vw, 5rem);
+  padding-inline: max(1.25rem, calc((100vw - var(--page)) / 2));
+  background: var(--story-bg);
+  color: var(--story-ink);
+  transition:
+    --story-bg 700ms var(--ease),
+    --story-ink 700ms var(--ease),
+    --story-muted 700ms var(--ease),
+    --story-accent 700ms var(--ease);
+}
+.story a:hover {
+  color: var(--story-accent);
+  text-decoration-color: var(--story-accent);
+}
+
+.stage {
+  grid-column: 2;
+  grid-row: 1 / span 20;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 32rem;
+  margin-right: calc(-1 * max(1.25rem, calc((100vw - var(--page)) / 2)));
+}
+.stage > canvas,
+.stage .still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% 55%;
+}
+.stage > canvas {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.stage > canvas:active {
+  cursor: grabbing;
+}
+/* Where the room runs, the still is never painted: the stage keeps the story's colour and the
+   room fades in as soon as it is ready. The stills are for browsers that cannot run it. */
+.room .stage .still {
+  display: none;
+}
+.stage > canvas {
+  opacity: 0;
+  transition: opacity 450ms var(--ease);
+}
+.stage[data-live] > canvas {
+  opacity: 1;
+}
+.stage[data-live] .still {
+  opacity: 0;
+  pointer-events: none;
+}
+/* The caption sits on a soft shade of the story's colour, clear of the room's edges. */
+.stage {
+  /* Words over the room carry a halo in the page colour instead of a backdrop. */
+  --halo:
+    0 0 2px var(--story-bg), 0 0 6px var(--story-bg), 0 0 14px var(--story-bg),
+    0 0 24px color-mix(in oklab, var(--story-bg) 70%, transparent);
+}
+.stage-note {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  align-items: center;
+  padding: var(--s-8) var(--s-7) var(--s-6);
+  font-size: var(--step--1);
+  line-height: 1.55;
+  color: var(--story-ink);
+  /* No backdrop over the room: a soft halo in the page colour keeps the words readable. */
+  text-shadow: var(--halo);
+  pointer-events: none;
+}
+.stage-note > * {
+  pointer-events: auto;
+}
+.stage-note .hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  padding: 0;
+  list-style: none;
+}
+.stage-note .hints li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.stage-note .hints .icon {
+  color: var(--story-accent);
+}
+/* The hints are for the live room only, and the synth one for the desks that have it. */
+.stage:not([data-live]) .hints,
+.story[data-era='2005'] .hint-play {
+  display: none;
+}
+.stage-note .mode {
+  color: var(--story-accent);
+}
+.stage-note button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 2.5rem;
+  padding: 0 0.9rem 0 0.7rem;
+  border: 1px solid color-mix(in oklab, currentColor 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--story-bg) 70%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.stage-note button:hover {
+  border-color: currentColor;
+}
+.mute[aria-pressed='true'] .icon-volume,
+.mute:not([aria-pressed='true']) .icon-volume-off {
+  display: none;
+}
+
+.rail {
+  position: absolute;
+  top: 50%;
+  left: var(--s-5);
+  transform: translateY(-50%);
+}
+.rail ol {
+  display: grid;
+  gap: var(--s-3);
+  padding: 0;
+  list-style: none;
+  font: 400 var(--step--2) / 1 var(--font-mono);
+}
+.rail a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--story-muted);
+  text-decoration: none;
+  opacity: 0.6;
+}
+.rail a[aria-current] {
+  color: var(--story-accent);
+  opacity: 1;
+}
+.rail a[aria-current]::before {
+  content: '';
+  width: 1.1rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.bigyear {
+  position: absolute;
+  left: 0;
+  bottom: 5.5rem;
+  display: flex;
+  align-items: flex-start;
+  height: 1em;
+  overflow: hidden;
+  font: 400 clamp(7rem, 15vw, 16rem) / 1 var(--font-display);
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--story-ink) 7%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+.bigyear span {
+  display: flex;
+  flex-direction: column;
+  transition: transform 500ms var(--ease);
+}
+.bigyear i {
+  display: block;
+  height: 1em;
+  font-style: normal;
+  font-variant-numeric: lining-nums;
+}
+.story-text {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+}
+.intro-dev,
+.chapter {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--s-9);
+}
+.intro-dev .role,
+.intro-art .role {
+  font: 500 var(--step--1) / 1 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--story-accent);
+}
+.intro-dev h1 {
+  margin-top: var(--s-3);
+  font: 600 var(--step-5) / 0.95 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.intro-dev .facts,
+.intro-art .facts {
+  margin-top: var(--s-5);
+  padding: 0;
+  list-style: none;
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--story-muted);
+}
+.intro-dev .facts a {
+  color: var(--story-ink);
+}
+.cue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-8);
+  font-size: var(--step--1);
+  color: var(--story-muted);
+  text-decoration: none;
+}
+.cue .icon {
+  color: var(--story-accent);
+}
+/* Each chapter's icon, in a small tile of the era's colour, above its dates. */
+.chapter .mark {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: var(--s-4);
+  border: 1px solid color-mix(in oklab, var(--story-accent) 40%, transparent);
+  border-radius: var(--radius-m);
+  background: color-mix(in oklab, var(--story-accent) 10%, transparent);
+  color: var(--story-accent);
+}
+.chapter .mark .icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.chapter .when {
+  font-size: var(--step--1);
+  color: var(--story-accent);
+}
+.chapter h2 {
+  margin-top: var(--s-2);
+  font: 600 var(--step-3) / 1.08 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.chapter .body {
+  margin-top: var(--s-4);
+  color: var(--story-muted);
+}
+.chapter .body p + p {
+  margin-top: var(--s-4);
+}
+.chapter .body strong,
+.chapter .body a {
+  color: var(--story-ink);
+}
+/* A thing from the time, at the size it was made: framed like a picture on the desk. */
+.chapter .artifact {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+  font-size: var(--step--1);
+  color: var(--story-muted);
+}
+.chapter .artifact img {
+  width: min(340px, 100%);
+  border-radius: var(--radius-s);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--story-ink) 18%, transparent),
+    0 12px 30px -18px rgb(0 0 0 / 0.6);
+}
+
+@media (max-width: 1100px) {
+  .story {
+    --band: clamp(46svh, 24rem, 60svh);
+    display: block;
+    padding-inline: 1.25rem;
+  }
+  .stage {
+    position: sticky;
+    z-index: 2;
+    /* Tall enough on short phones for the first screen's panel to fit under the menu. */
+    height: var(--band);
+    min-height: 0;
+    margin-inline: -1.25rem;
+    background: var(--story-bg);
+  }
+  .stage-note {
+    padding: var(--s-6) 1.25rem var(--s-3);
+  }
+  .stage-note .hints {
+    display: none;
+  }
+  .rail,
+  .bigyear {
+    display: none;
+  }
+  .chapter {
+    scroll-margin-top: calc(var(--band) + 1rem);
+  }
+  .intro-dev,
+  .chapter {
+    min-height: 70svh;
+    padding-block: var(--s-8);
+  }
+  .intro-dev h1 {
+    font-size: min(var(--step-4), 15vw);
+  }
+  .chapter h2 {
+    font-size: var(--step-2);
+  }
+}
+
+/* A still render for screenshots: the room only. */
+.stage[data-still] .stage-note,
+.stage[data-still] .rail,
+.stage[data-still] .bigyear,
+.stage[data-still] .intro-art,
+.stage[data-still] .intro-line,
+.stage[data-still] .intro-veil {
+  display: none;
+}
+.home-page:has(.stage[data-still]) .nav {
+  display: none;
+}
+
+/* The introduction: what the chapters say, in one place, with the technologies on a timeline. */
+.overview {
+  padding-block: var(--s-9);
+}
+.overview h2 {
+  font: 600 var(--step-3) / 1.08 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.overview .body {
+  margin-top: var(--s-4);
+  color: var(--story-muted);
+}
+.overview .body p + p {
+  margin-top: var(--s-4);
+}
+.overview .body a {
+  color: var(--story-ink);
+}
+.stack-chart {
+  margin-top: var(--s-7);
+}
+.stack {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+}
+.stack li,
+.stack-chart .axis {
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: center;
+}
+.stack .name {
+  color: var(--story-ink);
+  line-height: 1.3;
+}
+.stack .track {
+  position: relative;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--story-ink) 7%, transparent);
+}
+.stack .span {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--a) * 100%);
+  width: calc((var(--b) - var(--a)) * 100%);
+  min-width: 0.6rem;
+  border-radius: 999px;
+  background: var(--story-accent);
+}
+/* Still in use: the bar runs off the end of the track. */
+.stack .span.open {
+  border-radius: 999px 0 0 999px;
+  background: linear-gradient(
+    to right,
+    var(--story-accent) 70%,
+    color-mix(in oklab, var(--story-accent) 35%, transparent)
+  );
+}
+.stack-chart .axis {
+  margin-top: var(--s-3);
+  font: 400 var(--step--2) / 1 var(--font-mono);
+  color: var(--story-muted);
+}
+.stack-chart .axis::before {
+  content: '';
+}
+.stack-chart .axis {
+  position: relative;
+}
+.stack-chart .axis span {
+  position: absolute;
+  left: calc(12.5rem + var(--s-4) + var(--a) * (100% - 12.5rem - var(--s-4)));
+  translate: -0.1rem 0;
+}
+@media (max-width: 640px) {
+  .stack li {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+  .stack-chart .axis {
+    grid-template-columns: 1fr;
+    height: 1rem;
+  }
+  .stack-chart .axis span {
+    left: calc(var(--a) * 100%);
+  }
+}
+
+/* The producer: a dark panel over the room that cuts into the text on a diagonal.
+   It travels with the room, and as the first screen scrolls away it hands over in two phases set
+   by the page script, never a fade: --a straightens the cut onto the room's edge, then --b wipes
+   the panel off to the right like a curtain. Every point is light, dark or room, never between. */
+.story {
+  --a: 0;
+  --b: 0;
+  --reach: 16vw;
+}
+.intro-art,
+.intro-line {
+  /* The panel's left edge, in its own box: the room's edge sits at --reach. */
+  /* At the end of the wipe the edge goes a few pixels past the right side, never resting on it. */
+  --top: calc(var(--reach) + 13vw * (1 - var(--a)) + (100% - var(--reach) + 6px) * var(--b));
+  --bottom: calc(var(--reach) - 15vw * (1 - var(--a)) + (100% - var(--reach) + 6px) * var(--b));
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 0 calc(-1 * var(--reach));
+}
+.intro-line {
+  pointer-events: none;
+}
+/* On the room's side of the cut, the page's own colour, until the cut has straightened. */
+.intro-veil {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  clip-path: polygon(0 0, calc(13vw * (1 - var(--a))) 0, calc(-15vw * (1 - var(--a))) 100%, 0 100%);
+  background: var(--story-bg);
+  pointer-events: none;
+}
+.story[data-intro-done] :is(.intro-art, .intro-line, .intro-veil) {
+  visibility: hidden;
+}
+.intro-art {
+  clip-path: polygon(var(--top) 0, 100% 0, 100% 100%, var(--bottom) 100%);
+  background: radial-gradient(50% 55% at 62% 62%, rgb(178 28 24 / 0.4), transparent 72%), #141012;
+  color: #f3eeec;
+}
+/* The set's sound switch: a quiet round button in the panel's corner, off by default. */
+.intro-art .sound {
+  position: absolute;
+  z-index: 1;
+  right: max(1.25rem, calc((100vw - var(--page)) / 2));
+  bottom: var(--s-6);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid rgb(243 238 236 / 0.3);
+  border-radius: 50%;
+  background: rgb(20 16 18 / 0.45);
+  color: rgb(243 238 236 / 0.8);
+  cursor: pointer;
+}
+.intro-art .sound:hover {
+  border-color: rgb(243 238 236 / 0.6);
+  color: #f3eeec;
+}
+.intro-art .sound:focus-visible {
+  outline: 2px solid #f3eeec;
+  outline-offset: 3px;
+}
+.intro-art .sound .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.sound[aria-pressed='true'] .icon-volume-off,
+.sound:not([aria-pressed='true']) .icon-volume {
+  display: none;
+}
+.intro-art .inner {
+  position: absolute;
+  right: max(1.25rem, calc((100vw - var(--page)) / 2));
+  top: 56%;
+  display: grid;
+  justify-items: end;
+  max-width: 30rem;
+  text-align: right;
+  translate: 0 -50%;
+  /* The words leave while they are still on the dark, before the curtain reaches them. */
+  opacity: calc(1 - var(--b) * 3);
+}
+.intro-art .role {
+  color: #ff7a66;
+}
+.intro-art .facts {
+  color: #cfc4c1;
+}
+.intro-art .facts b {
+  color: #fff;
+  font-weight: 600;
+}
+.intro-art .who-art {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-top: var(--s-3);
+}
+.intro-art .avatar {
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: var(--radius-m);
+  background: linear-gradient(145deg, #2a0b0e, #8f1d1d 55%, #e2492f);
+  box-shadow: 0 24px 60px -28px rgb(226 52 36 / 0.7);
+}
+.intro-art .alias {
+  color: #fff;
+}
+.intro-art .alias:hover {
+  color: #ff8a7a;
+}
+.intro-art .alias .drawn {
+  display: block;
+  width: min(20rem, 26vw);
+  height: auto;
+}
+.intro-line .edge {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    calc(var(--top) - 1px) 0,
+    calc(var(--top) + 1px) 0,
+    calc(var(--bottom) + 1px) 100%,
+    calc(var(--bottom) - 1px) 100%
+  );
+  background: #ff7a66;
+}
+@media (max-width: 1100px) {
+  /* The room sits above the text here: the panel covers it with a slanted lower edge. The slant
+     flattens first, then the panel wipes off to the right. */
+  .intro-art,
+  .intro-line {
+    --left: calc(100% * var(--b));
+    --top: calc(100% - 3.5rem * (1 - var(--a)));
+    --bottom: 100%;
+    inset: 0;
+  }
+  .intro-art {
+    clip-path: polygon(var(--left) 0, 100% 0, 100% var(--top), var(--left) var(--bottom));
+  }
+  .intro-veil {
+    display: none;
+  }
+  .intro-art .inner {
+    top: 62%;
+    right: 1.25rem;
+  }
+  .intro-art .avatar {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .intro-art .alias .drawn {
+    width: min(14rem, 52vw);
+  }
+  .intro-art .facts {
+    font-size: var(--step--1);
+  }
+  .intro-line .edge {
+    clip-path: polygon(
+      var(--left) calc(var(--bottom) - 2px),
+      100% calc(var(--top) - 2px),
+      100% var(--top),
+      var(--left) var(--bottom)
+    );
+  }
+  /* The slant cuts the panel's bottom-right corner here: the sound switch takes the left one. */
+  .intro-art .sound {
+    right: auto;
+    left: 1.25rem;
+    bottom: var(--s-4);
+  }
+  /* The room's own controls, and its credit, wait under the panel until it has gone. */
+  .story:not([data-intro-done]) :is(.stage-note, .powered) {
+    visibility: hidden;
+  }
+}
+@media (max-width: 640px) {
+  /* Phones: the panel's words sit just above the slanted edge, without the genres, which the
+     music section lists anyway. */
+  .intro-art .inner {
+    top: auto;
+    bottom: calc(3.5rem + var(--s-3));
+    translate: none;
+  }
+  .intro-art .chips {
+    display: none;
+  }
+  .intro-art .avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .intro-art .alias .drawn {
+    width: min(11rem, 44vw);
+  }
+}
+
+/* The two sides' lists: the stack on the light side, the genres on the dark one. */
+.intro-dev .chips {
+  margin-top: var(--s-5);
+  color: var(--story-ink);
+}
+.intro-dev .chip :is(.logo, .icon) {
+  color: var(--story-accent);
+}
+.intro-art .chips {
+  justify-content: flex-end;
+  margin-top: var(--s-4);
+  color: #f3eeec;
+}
+.intro-art .chip {
+  border-color: rgb(255 122 102 / 0.45);
+}
+
+/* The set, behind the producer: black and white, lit only where the club was, faded into the dark. */
+.intro-art .loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 50%;
+  opacity: 0;
+  mix-blend-mode: screen;
+  filter: brightness(0.6);
+  transition: opacity 1.2s var(--ease);
+  pointer-events: none;
+}
+.intro-art .loop[data-ready] {
+  opacity: 0.26;
+}
+
+/* Behind the developer: real Rust, faint, drifting up the way the set plays behind the producer.
+   Twice in a column, so the drift loops without a seam; still with reduced motion. */
+.intro-dev {
+  position: relative;
+  isolation: isolate;
+}
+.code-bg {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -2rem 0 calc(-1 * max(1.25rem, calc((100vw - var(--page)) / 2)));
+  overflow: hidden;
+  /* Faded at the top, the bottom and the right: no edge where the code simply stops. */
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(to right, #000 60%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+  user-select: none;
+}
+.code-bg pre {
+  margin: 0;
+  padding-left: max(1.25rem, calc((100vw - var(--page)) / 2));
+  font: 400 0.8rem / 1.75 var(--font-mono);
+  color: var(--story-ink);
+  opacity: 0.07;
+  white-space: pre;
+  animation: code-drift 120s linear infinite;
+}
+@keyframes code-drift {
+  to {
+    translate: 0 -50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-bg pre {
+    animation: none;
+  }
+}
+
+/* A small credit in the room's corner, while the live room is running. */
+.powered {
+  position: absolute;
+  z-index: 3;
+  /* The room's own bottom-right corner, under the hint bar's last line. */
+  right: var(--s-5);
+  bottom: var(--s-2);
+  display: none;
+  align-items: center;
+  gap: 0.4em;
+  font: 400 var(--step--2) / 1 var(--font-mono);
+  color: var(--story-ink);
+  text-decoration: none;
+  text-shadow: var(--halo);
+  opacity: 0.8;
+}
+.stage[data-live]:not([data-still]) .powered {
+  display: inline-flex;
+}
+.powered:hover {
+  color: var(--story-ink);
+  opacity: 1;
+}
+.powered .de-mark {
+  width: 0.95em;
+  height: auto;
+}
