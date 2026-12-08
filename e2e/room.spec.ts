@@ -114,11 +114,18 @@ test('the lamp is a lamp: a click fades it off, another brings it back, the them
   await expect
     .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
     .toBe(true);
-  await page.evaluate(() => document.getElementById('y2005')?.scrollIntoView({ block: 'start' }));
-  await page.waitForTimeout(1500);
+  await page.evaluate(() =>
+    document.getElementById('y2005')?.scrollIntoView({ block: 'start', behavior: 'instant' }),
+  );
   const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? 'system');
+  // Wait for the room to have reached the chapter's desk, however slow the machine.
+  await expect
+    .poll(() => page.evaluate(() => window.__roomDebug?.partPoint('lamp') ?? null), {
+      timeout: 20_000,
+    })
+    .not.toBeNull();
+  await page.waitForTimeout(500);
   const point = await page.evaluate(() => window.__roomDebug?.partPoint('lamp') ?? null);
-  expect(point).not.toBeNull();
   await page.mouse.click(point!.x, point!.y);
   await expect.poll(() => page.evaluate(() => window.__room!.lamp), { timeout: 5_000 }).toBe(0);
   await page.mouse.click(point!.x, point!.y);
