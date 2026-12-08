@@ -17,3 +17,28 @@ test('the room asks for WebGPU first, and the engine falls back to WebGL2 by its
   expect(ROOM_RENDERER.preferWebGpu).toBe(true);
   expect(ROOM_RENDERER.splash).toBe(false);
 });
+
+test('a draft for browser tests: the same room, drawn as cheaply as it can be', async () => {
+  const { DRAFT_QUALITY } = await import('../../src/room/quality.ts');
+  // Browser tests draw in software; they check where things are and what happens, not looks.
+  expect(DRAFT_QUALITY.sceneSamples).toBe(1);
+  expect(DRAFT_QUALITY.maxDevicePixelRatio).toBe(1);
+  expect(DRAFT_QUALITY.directionalShadows).toBe(false);
+  expect(DRAFT_QUALITY.pointShadows).toBe(false);
+  // The cost of a frame follows its area: a draft is never more than a small picture.
+  expect(DRAFT_QUALITY.maxDrawingBufferPixels).toBeLessThanOrEqual(250_000);
+});
+
+test('the draft is asked for by the address or by the browser’s storage, never by default', async () => {
+  const { wantsDraft } = await import('../../src/room/quality.ts');
+  const stored = (value: string | null) => () => ({ getItem: () => value });
+  expect(wantsDraft('?debug&draft', () => null)).toBe(true);
+  expect(wantsDraft('', stored('draft'))).toBe(true);
+  expect(wantsDraft('?debug', stored(null))).toBe(false);
+  expect(wantsDraft('', () => null)).toBe(false);
+  // A browser that blocks storage throws on reaching it at all: that is no draft, and no error.
+  const blocked = () => {
+    throw new DOMException('denied', 'SecurityError');
+  };
+  expect(wantsDraft('', blocked)).toBe(false);
+});

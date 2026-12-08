@@ -6,6 +6,7 @@ import { bestHost } from './host.ts';
 import { liftHeight, whenLifted } from './desk.ts';
 import { SCREEN_LOOK, paintCode, paintDaw, paintLost } from './paint.ts';
 import { FRONT_VIEW, type Part, roomParts } from './layout.ts';
+import { DRAFT_QUALITY, wantsDraft } from './quality.ts';
 import { initHints, learn } from './hints.ts';
 import { type RoomHandle, createRoom } from './scene.ts';
 
@@ -56,6 +57,7 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
   try {
     room = await createRoom(canvas, {
       still: stillEra,
+      quality: wantsDraft(location.search, () => localStorage) ? DRAFT_QUALITY : undefined,
       view: lost ? FRONT_VIEW : undefined,
       screenMoves: lost ? () => true : undefined,
       paintScreen: lost

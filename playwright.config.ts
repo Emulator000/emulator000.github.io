@@ -12,7 +12,21 @@ export default defineConfig({
   timeout: process.env.CI ? 60_000 : 30_000,
   expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   reporter: 'line',
-  use: { baseURL: 'http://localhost:4173' },
+  use: {
+    baseURL: 'http://localhost:4173',
+    // Every page draws the room as a draft: in software the full room takes most of a second a
+    // frame, and these tests check behaviour, not looks. The WebGPU test opens its own browser and
+    // draws the real thing.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://localhost:4173',
+          localStorage: [{ name: 'room-quality', value: 'draft' }],
+        },
+      ],
+    },
+  },
   webServer: {
     command: 'npx tsx scripts/serve.ts 4173',
     url: 'http://localhost:4173/',

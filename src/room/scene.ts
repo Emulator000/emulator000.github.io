@@ -11,7 +11,7 @@ import {
   srgbColor,
   startLoop,
 } from '@driftengine/core';
-import type { PointLightSource, ShadowCasters } from '@driftengine/core';
+import type { PointLightSource, RenderQualityOptions, ShadowCasters } from '@driftengine/core';
 import type { EraId } from '../content/types.ts';
 import { ERAS, READING_ORDER, blendAt, eraSpec } from './eras.ts';
 import {
@@ -90,6 +90,8 @@ export interface RoomOptions {
   screenMoves?(era: EraId): boolean;
   /** Paints what an era's screen shows at time `t` (seconds), when nobody is typing on it. */
   paintScreen?(ctx: CanvasRenderingContext2D, era: EraId, t: number): void;
+  /** How it is drawn, when not the room's own quality: the draft for browser tests. */
+  quality?: RenderQualityOptions;
   /** Called when a part is clicked or tapped. */
   onPick(part: Part): void;
   /** The first time the visitor drags to look around. */
@@ -385,7 +387,11 @@ export async function createRoom(
   canvas: HTMLCanvasElement,
   options: RoomOptions,
 ): Promise<RoomHandle> {
-  const { renderer, backend } = await createRenderer(canvas, ROOM_QUALITY, ROOM_RENDERER);
+  const { renderer, backend } = await createRenderer(
+    canvas,
+    options.quality ?? ROOM_QUALITY,
+    ROOM_RENDERER,
+  );
   renderer.resize();
   const observer = new ResizeObserver(() => renderer.resize());
   observer.observe(canvas);
