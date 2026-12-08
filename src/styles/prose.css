@@ -76,3 +76,153 @@
   margin-top: var(--s-8);
   font-size: var(--step--1);
 }
+
+/* Charts in a post: a real table, its numbers as text, each bar as long as its value. */
+.prose .chart {
+  margin-block: var(--s-6);
+  padding: var(--s-5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.prose .chart figcaption {
+  margin-bottom: var(--s-4);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.prose .chart table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+.prose .chart thead th {
+  padding-bottom: var(--s-2);
+  font-weight: 500;
+  text-align: left;
+  color: var(--muted);
+}
+.prose .chart thead th::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.4em;
+  border-radius: 2px;
+  background: var(--series);
+  vertical-align: -0.05em;
+}
+.prose .chart th[scope='row'] {
+  width: 1%;
+  padding-right: var(--s-4);
+  font: 400 0.875rem / 1 var(--font-mono);
+  text-align: left;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.prose .chart td {
+  padding-block: 0.3rem;
+}
+.prose .chart :is(th, td):nth-child(2) {
+  --series: var(--moss);
+}
+.prose .chart :is(th, td):nth-child(3) {
+  --series: var(--lamp);
+}
+.prose .chart td {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.prose .chart tr {
+  display: grid;
+  grid-template-columns: auto repeat(auto-fit, minmax(0, 1fr));
+  align-items: center;
+  column-gap: var(--s-4);
+}
+.prose .chart .bar {
+  width: calc(var(--v) * (100% - 3.5rem));
+  height: 0.7rem;
+  border-radius: 3px;
+  background: var(--series);
+}
+.prose .chart .value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* With values below zero, bars grow both ways from a middle line, the value on the other side. */
+.prose .chart.diverging td {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: linear-gradient(var(--rule), var(--rule)) center / 1px 100% no-repeat;
+}
+.prose .chart.diverging .bar,
+.prose .chart.diverging .value {
+  grid-row: 1;
+}
+.prose .chart.diverging .bar {
+  grid-column: 2;
+  justify-self: start;
+  width: calc(var(--v) * 100%);
+  background: var(--lamp);
+}
+.prose .chart.diverging .bar.below {
+  grid-column: 1;
+  justify-self: end;
+  background: var(--moss);
+}
+.prose .chart.diverging .value {
+  grid-column: 1;
+  justify-self: end;
+  padding-right: var(--s-2);
+}
+.prose .chart.diverging .bar.below + .value {
+  grid-column: 2;
+  justify-self: start;
+  padding-left: var(--s-2);
+  padding-right: 0;
+}
+.prose .chart thead th:only-of-type::before {
+  display: none;
+}
+.prose .chart .source {
+  margin-top: var(--s-4);
+  font-size: 0.875rem;
+  color: var(--faint);
+}
+
+/* A flow of steps: a real sequence, so the steps carry their numbers. */
+.prose .body ol.flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: var(--s-3);
+  margin-block: var(--s-6);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.prose .body ol.flow li {
+  margin: 0;
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  counter-increment: step;
+}
+.prose .body ol.flow li::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: var(--s-2);
+  font: 400 0.8rem / 1 var(--font-mono);
+  color: var(--moss);
+}
+.prose .body ol.flow b {
+  display: block;
+  font-weight: 600;
+}
+.prose .body ol.flow span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--muted);
+}

@@ -136,7 +136,8 @@ export class Piano {
 
   setMuted(muted: boolean): void {
     this.muted = muted;
-    if (muted) for (const note of [...this.voices.keys()]) this.noteOff(note);
+    // A copy of the keys: each noteOff removes its voice from the map being read.
+    if (muted) for (const note of Array.from(this.voices.keys())) this.noteOff(note);
   }
 
   noteOn(note: number, velocity = 0.8): void {

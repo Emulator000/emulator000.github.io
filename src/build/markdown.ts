@@ -1,5 +1,6 @@
 import { Marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
+import { chartHtml, flowHtml } from './figures.ts';
 
 export function slugify(text: string): string {
   return text
@@ -17,6 +18,11 @@ const marked = new Marked({
     heading({ tokens, depth }) {
       const inner = this.parser.parseInline(tokens);
       return `<h${depth} id="${slugify(inner)}">${inner}</h${depth}>\n`;
+    },
+    code({ text, lang }) {
+      if (lang === 'chart') return chartHtml(text);
+      if (lang === 'flow') return flowHtml(text);
+      return false;
     },
     link({ href, title, tokens }) {
       const inner = this.parser.parseInline(tokens);

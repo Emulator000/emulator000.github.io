@@ -5,9 +5,12 @@ export default defineConfig({
   testDir: 'e2e',
   outputDir: 'test-results',
   fullyParallel: true,
-  // CI runners are smaller and draw the room in software: fewer at once, and one retry.
-  workers: process.env.CI ? 2 : 3,
+  // CI runners are small and draw the room in software: one test at a time, more time for each,
+  // and one retry.
+  workers: process.env.CI ? 1 : 3,
   retries: process.env.CI ? 1 : 0,
+  timeout: process.env.CI ? 60_000 : 30_000,
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   reporter: 'line',
   use: { baseURL: 'http://localhost:4173' },
   webServer: {
