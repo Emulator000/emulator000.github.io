@@ -1,7 +1,7 @@
 ---
 title: "La separazione di un monolite"
 date: 2022-09-22
-description: "Quando un progetto diventa troppo grande per un solo team: come capirlo e come dividerlo."
+description: "Come capire quando un progetto è diventato troppo grande per un solo team, dal carico cognitivo all’analisi del codice, e dove dividerlo."
 ---
 ## Procedure standard per la separazione di un progetto
 

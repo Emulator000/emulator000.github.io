@@ -1,7 +1,7 @@
 ---
 title: "CrystalSoft’s WinRefine source code is now public"
 date: 2021-08-16
-description: "WinRefine was a popular Windows tool between 2009 and 2014. Its source code is public now."
+description: "WinRefine, the Windows extension that previewed images, video and audio on hover, was popular from 2009 to 2014. Its source code is now public."
 ---
 ## WinRefine
 

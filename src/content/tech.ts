@@ -28,8 +28,8 @@ export const TECH: TechGroup[] = [
         name: 'Rust',
         logo: 'siRust',
         note: {
-          en: 'My main language since 2017. I wrote services in it at Facile.it and Prima, and I use it for Turnframe, Car Droid and the libraries I’ve published.',
-          it: 'Il linguaggio che uso di più dal 2017. Ci ho scritto servizi in Facile.it e Prima, e lo uso per Turnframe, Car Droid e le librerie che ho pubblicato.',
+          en: 'My main language since 2017, for services at Facile.it and Prima and today for Turnframe, Car Droid and the libraries I’ve published.',
+          it: 'Il mio linguaggio principale dal 2017, per i servizi in Facile.it e Prima e oggi per Turnframe, Car Droid e le librerie che ho pubblicato.',
         },
       },
       {
@@ -46,8 +46,8 @@ export const TECH: TechGroup[] = [
         name: 'JavaScript',
         logo: 'siJavascript',
         note: {
-          en: 'I used it on my first websites in 2005, and years later for Node.js services at DHL.',
-          it: 'L’ho usato per i miei primi siti nel 2005, e anni dopo per i servizi Node.js in DHL.',
+          en: 'On my first websites in 2005 and, years later, in Node.js services at DHL.',
+          it: 'Sui miei primi siti nel 2005 e, anni dopo, nei servizi Node.js in DHL.',
         },
       },
       {
@@ -55,8 +55,8 @@ export const TECH: TechGroup[] = [
         name: 'PHP',
         logo: 'siPhp',
         note: {
-          en: 'From 2010 to 2021. At the agencies I built sites, my own CMS, Magento stores and WordPress plugins; at Facile.it, Symfony services for the loans team.',
-          it: 'Dal 2010 al 2021. In agenzia facevo siti, il mio CMS, negozi Magento e plugin WordPress; in Facile.it, servizi Symfony per il team prestiti.',
+          en: 'From 2010 to 2021, for agency sites, my own CMS, Magento stores and WordPress plugins, then for Symfony services on the loans team at Facile.it.',
+          it: 'Dal 2010 al 2021, per siti, il mio CMS, negozi Magento e plugin WordPress in agenzia, poi per i servizi Symfony del team prestiti in Facile.it.',
         },
       },
       {
@@ -64,8 +64,8 @@ export const TECH: TechGroup[] = [
         name: 'C++',
         logo: 'siCplusplus',
         note: {
-          en: 'I wrote my first programs in it in 2005, then WinRefine and part of CWD.',
-          it: 'Ci ho scritto il mio primo software nel 2005, poi WinRefine e una parte di CWD.',
+          en: 'My first programs in 2005, then WinRefine and part of CWD.',
+          it: 'Il mio primo software nel 2005, poi WinRefine e una parte di CWD.',
         },
       },
       {
@@ -103,8 +103,8 @@ export const TECH: TechGroup[] = [
         name: 'Java',
         logo: 'siOpenjdk',
         note: {
-          en: 'I wrote Android apps in Java from 2010 to 2015, and used it again at DHL for services.',
-          it: 'Dal 2010 al 2015 scrivevo app Android in Java. In DHL l’ho ripreso per i servizi backend.',
+          en: 'Android apps from 2010 to 2015, and later services at DHL.',
+          it: 'App Android dal 2010 al 2015 e, più avanti, servizi backend in DHL.',
         },
       },
     ],
@@ -126,8 +126,8 @@ export const TECH: TechGroup[] = [
         name: { en: 'LLMs in production', it: 'LLM in produzione' },
         icon: 'agent',
         note: {
-          en: 'AI Chat was in production by mid-2023. Today I use LLMs in Numen, FruitAgent and Turnframe.',
-          it: 'A metà 2023 avevo già AI Chat in produzione. Oggi uso gli LLM in Numen, FruitAgent e Turnframe.',
+          en: 'AI Chat was in production by mid-2023, and today I use LLMs in Numen, FruitAgent and Turnframe.',
+          it: 'A metà 2023 avevo già AI Chat in produzione, e oggi uso gli LLM in Numen, FruitAgent e Turnframe.',
         },
       },
       {
@@ -135,8 +135,8 @@ export const TECH: TechGroup[] = [
         name: { en: 'On-device AI', it: 'AI sul dispositivo' },
         icon: 'layers',
         note: {
-          en: 'DriftEdit runs its models in the browser. They split the audio into stems, clean up voices and write captions in 99 languages.',
-          it: 'In DriftEdit i modelli girano nel browser: separano le tracce audio, ripuliscono le voci e scrivono sottotitoli in 99 lingue.',
+          en: 'DriftEdit runs its models in the browser, where they split the audio into stems, clean up voices and write captions in 99 languages.',
+          it: 'In DriftEdit i modelli girano nel browser e separano le tracce audio, ripuliscono le voci e scrivono sottotitoli in 99 lingue.',
         },
       },
       {
@@ -158,8 +158,8 @@ export const TECH: TechGroup[] = [
         name: { en: 'HTML and CSS', it: 'HTML e CSS' },
         logo: 'siHtml5',
         note: {
-          en: 'My own sites from 2005. From 2010 I turned agency designs into HTML.',
-          it: 'I miei siti dal 2005. Dal 2010 trasformavo in HTML le grafiche delle agenzie.',
+          en: 'My own sites from 2005, and from 2010 the agency designs I turned into HTML.',
+          it: 'I miei siti dal 2005 e, dal 2010, le grafiche delle agenzie che trasformavo in HTML.',
         },
       },
       {
@@ -191,8 +191,8 @@ export const TECH: TechGroup[] = [
         name: 'Android',
         logo: 'siAndroid',
         note: {
-          en: 'I wrote Android apps in Java from 2010 to 2015. Today it’s Car Droid.',
-          it: 'Dal 2010 al 2015 scrivevo app Android in Java. Oggi lavoro a Car Droid.',
+          en: 'Android apps in Java from 2010 to 2015, and Car Droid today.',
+          it: 'App Android in Java dal 2010 al 2015, e oggi Car Droid.',
         },
       },
       {
@@ -215,8 +215,8 @@ export const TECH: TechGroup[] = [
         name: 'Magento',
         mark: 'Mg',
         note: {
-          en: 'Large stores in Modena and Dublin. For one of them I had to import more than 300,000 products.',
-          it: 'Grandi negozi online a Modena e a Dublino. Per uno ho dovuto importare oltre 300.000 prodotti.',
+          en: 'Large stores in Modena and Dublin, and for one of them I had to import more than 300,000 products.',
+          it: 'Grandi negozi online a Modena e a Dublino, e per uno ho dovuto importare oltre 300.000 prodotti.',
         },
       },
       {
@@ -247,8 +247,8 @@ export const TECH: TechGroup[] = [
         name: 'Linux',
         logo: 'siLinux',
         note: {
-          en: 'I looked after the servers my first clients’ sites ran on. At Exein I wrote eBPF programs for the kernel.',
-          it: 'Mi occupavo dei server su cui giravano i siti dei primi clienti. In Exein scrivevo codice eBPF per il kernel.',
+          en: 'I looked after the servers my first clients’ sites ran on, and at Exein I wrote eBPF programs for the kernel.',
+          it: 'Mi occupavo dei server su cui giravano i siti dei primi clienti, e in Exein scrivevo codice eBPF per il kernel.',
         },
       },
       {
@@ -290,7 +290,7 @@ export const TECH: TechGroup[] = [
         logo: 'siRabbitmq',
         note: {
           en: 'Message consumers at Facile.it, including one I wrote in Rust.',
-          it: 'In Facile.it lavoravo sui consumer di messaggi. Uno l’ho scritto in Rust.',
+          it: 'In Facile.it lavoravo sui consumer di messaggi, e uno l’ho scritto in Rust.',
         },
       },
       {
@@ -299,7 +299,7 @@ export const TECH: TechGroup[] = [
         logo: 'siMysql',
         note: {
           en: 'I’ve used it for PHP sites and stores since 2010.',
-          it: 'La uso dal 2010 per siti e negozi online in PHP.',
+          it: 'Lo uso dal 2010 per siti e negozi online in PHP.',
         },
       },
       {
@@ -318,8 +318,8 @@ export const TECH: TechGroup[] = [
         name: { en: 'Audio plugins', it: 'Plugin audio' },
         mark: 'VST',
         note: {
-          en: 'I wrote two VST3 plugins for Windows and macOS: a clipper, and one that puts EQ, compression, saturation and clipping in one chain.',
-          it: 'Ho scritto due plugin VST3 per Windows e macOS: un clipper, e uno che mette EQ, compressione, saturazione e clipping nella stessa catena.',
+          en: 'Two VST3 plugins of my own for Windows and macOS, a clipper and a chain of EQ, compression, saturation and clipping.',
+          it: 'Due plugin VST3 miei per Windows e macOS, un clipper e una catena con EQ, compressione, saturazione e clipping.',
         },
       },
       {
@@ -327,8 +327,8 @@ export const TECH: TechGroup[] = [
         name: 'FL Studio',
         mark: 'FL',
         note: {
-          en: 'My DAW. I used FL Studio 6 to 8 as DJ Emulator from 2007, and FL Studio 2025 for my music now. I also built FruitAgent to make tracks in it.',
-          it: 'La mia DAW. Come DJ Emulator, dal 2007, usavo FL Studio dalla 6 alla 8; oggi uso FL Studio 2025. Ho scritto anche FruitAgent, per creare brani direttamente in FL Studio.',
+          en: 'My DAW, with FL Studio 6 to 8 as DJ Emulator from 2007 and FL Studio 2025 today. I also built FruitAgent to make tracks in it.',
+          it: 'La mia DAW: dal 2007, come DJ Emulator, usavo le versioni dalla 6 alla 8, e oggi uso FL Studio 2025. Ho scritto anche FruitAgent, che crea brani direttamente in FL Studio.',
         },
       },
     ],

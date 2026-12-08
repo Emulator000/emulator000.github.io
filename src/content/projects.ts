@@ -12,8 +12,8 @@ export const projects: Project[] = [
     logo: '/images/work/numen.png',
     preview: '/images/projects/numen',
     summary: {
-      en: 'Invoicing software for freelancers on Italy’s flat-rate tax scheme. You describe the invoice in a sentence, Numen drafts it, and you check it before sending.',
-      it: 'Fatturazione elettronica per chi è in regime forfettario. Descrivi la fattura in una frase, Numen prepara la bozza e tu la controlli prima di inviarla.',
+      en: 'Invoicing software for freelancers on Italy’s flat-rate tax scheme: you describe the invoice in a sentence and Numen drafts it for you to check before sending.',
+      it: 'Fatturazione elettronica per chi è in regime forfettario: descrivi la fattura in una frase e Numen prepara una bozza da controllare prima di inviarla.',
     },
   },
   {
@@ -26,8 +26,8 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'WebGPU'],
     preview: '/images/projects/driftengine',
     summary: {
-      en: 'A 3D engine for the web, written in strict TypeScript. It renders with WebGPU and falls back to WebGL2, and it has physics, animation, audio, rollback netcode, an editor and its own scripting language, DriftScript.',
-      it: 'Un motore 3D per il web, scritto in TypeScript con la modalità strict. Usa WebGPU, e WebGL2 dove WebGPU non c’è, e ha fisica, animazioni, audio, netcode con rollback, un editor e un suo linguaggio di scripting, DriftScript.',
+      en: 'A 3D engine for the web written in strict TypeScript, rendering with WebGPU and falling back to WebGL2. It includes physics, animation, audio and rollback netcode, along with an editor and its own scripting language, DriftScript.',
+      it: 'Un motore 3D per il web scritto in TypeScript strict, con rendering in WebGPU e in WebGL2 dove WebGPU non c’è. Ha fisica, animazioni, audio, netcode con rollback, un editor e un suo linguaggio di scripting, DriftScript.',
     },
   },
   {
@@ -39,8 +39,8 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'on-device AI'],
     preview: '/images/projects/driftedit',
     summary: {
-      en: 'A free video editor that runs in a browser tab. Its AI models run on your own device: they split the audio into stems, clean up vocals and write captions in 99 languages. In Auto mode it cuts the clips to the beat.',
-      it: 'Un editor video gratuito che gira nel browser. I modelli AI girano sul tuo dispositivo: separano le tracce audio, ripuliscono le voci e generano sottotitoli in 99 lingue. La modalità Auto monta le clip a tempo di musica.',
+      en: 'A free video editor that runs in a browser tab and, in Auto mode, cuts the clips to the beat. Its AI models split the audio into stems, clean up vocals and write captions in 99 languages, all on your own device.',
+      it: 'Un editor video gratuito che gira nel browser e in modalità Auto monta le clip a tempo di musica. I suoi modelli AI separano le tracce audio, ripuliscono le voci e generano sottotitoli in 99 lingue, tutto sul tuo dispositivo.',
     },
   },
   {
@@ -52,8 +52,8 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'DriftEngine'],
     preview: '/images/projects/driftcut',
     summary: {
-      en: 'Drift Cut turns a 3D model and a song into a vertical video that cuts on the kick drum. It finds the beats before it renders anything and encodes the MP4 in the browser, up to 4K.',
-      it: 'Drift Cut crea un video verticale da un modello 3D e una canzone, con i tagli sui colpi di cassa. Rileva il ritmo prima di renderizzare i fotogrammi, poi codifica il video in MP4 nel browser, fino a 4K.',
+      en: 'Drift Cut turns a 3D model and a song into a vertical video that cuts on the kick drum, finding the beats before it renders anything and encoding the MP4 in the browser at up to 4K.',
+      it: 'Da un modello 3D e una canzone Drift Cut crea un video verticale con i tagli sui colpi di cassa: rileva il ritmo prima del rendering e codifica l’MP4 nel browser, fino a 4K.',
     },
   },
   {
@@ -65,8 +65,8 @@ export const projects: Project[] = [
     stack: ['AI agents', 'FL Studio'],
     preview: '/images/projects/fruitagent',
     summary: {
-      en: 'An agent that makes tracks in FL Studio from a request in plain words. It picks the sounds, writes the parts and works on vocals, arrangement and mix, and one undo takes back everything it did for that request.',
-      it: 'Un agente che crea brani in FL Studio: gli descrivi il pezzo che hai in mente, e lui sceglie i suoni, scrive le parti e lavora su voci, arrangiamento e mix. Con un solo Annulla torni a com’era prima della richiesta.',
+      en: 'Describe a track in plain words and the agent makes it in FL Studio, picking the sounds, writing the parts and working on vocals, arrangement and mix. A single undo takes back everything it did for that request.',
+      it: 'Descrivi il brano a parole e l’agente lo crea in FL Studio, scegliendo i suoni, scrivendo le parti e lavorando su voci, arrangiamento e mix. Con un solo Annulla torni a com’era prima della richiesta.',
     },
   },
   {
@@ -79,8 +79,8 @@ export const projects: Project[] = [
     stack: ['Rust'],
     preview: '/images/projects/turnframe',
     summary: {
-      en: 'A Rust library for deterministic conversations: a small model interprets each message, typed Rust code decides the next step, and Turnframe records the effects.',
-      it: 'Una libreria Rust per conversazioni deterministiche: un piccolo modello interpreta ogni messaggio, il codice Rust tipizzato decide il passo successivo e Turnframe registra gli effetti.',
+      en: 'A Rust library for deterministic conversations, in which a small model interprets each message, typed Rust code decides the next step and Turnframe records the effects.',
+      it: 'Una libreria Rust per conversazioni deterministiche, in cui un piccolo modello interpreta ogni messaggio, il codice Rust tipizzato decide il passo successivo e Turnframe registra gli effetti.',
     },
   },
   {
@@ -106,7 +106,7 @@ export const projects: Project[] = [
     status: 'earlier',
     stack: ['C', 'C++'],
     summary: {
-      en: 'hover previews for images, video and audio in Windows Explorer',
+      en: 'previews of images, video and audio when you hover over a file in Windows Explorer',
       it: 'anteprime di immagini, video e audio al passaggio del mouse in Esplora risorse',
     },
   },
@@ -117,8 +117,8 @@ export const projects: Project[] = [
     status: 'earlier',
     stack: ['Rust'],
     summary: {
-      en: 'a small async cache, tools for PDF forms, a crawler, a fork of a Telegram bot library, and fixes I sent upstream',
-      it: 'una piccola cache asincrona, strumenti per i moduli PDF, un crawler, il fork di una libreria per bot Telegram e alcune correzioni che ho mandato ai progetti originali',
+      en: 'a small async cache, tools for PDF forms, a crawler and a fork of a Telegram bot library, along with fixes I sent upstream',
+      it: 'una piccola cache asincrona, strumenti per i moduli PDF, un crawler e il fork di una libreria per bot Telegram, oltre a qualche correzione mandata ai progetti originali',
     },
   },
   {
@@ -150,8 +150,8 @@ export const projects: Project[] = [
     status: 'earlier',
     stack: ['PHP', 'Rust'],
     summary: {
-      en: 'a handful of bots for group chats, first in PHP and then in Rust; the last one made pictures with Stable Diffusion',
-      it: 'qualche bot per le chat di gruppo, prima in PHP e poi in Rust; l’ultimo generava immagini con Stable Diffusion',
+      en: 'a handful of bots for group chats, first in PHP and later in Rust, the last of which made pictures with Stable Diffusion',
+      it: 'qualche bot per le chat di gruppo, prima in PHP e poi in Rust, l’ultimo dei quali generava immagini con Stable Diffusion',
     },
   },
 ];

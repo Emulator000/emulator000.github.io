@@ -1,7 +1,7 @@
 ---
 title: "Splitting a monolith"
 date: 2022-09-22
-description: "When a project gets too big for one team: how to tell, and how to split it."
+description: "How to tell when a project has grown too big for one team, from cognitive load to code analysis, and where to split it."
 translationOf: la-separazione-di-un-monolite
 ---
 ## The usual way to split a project

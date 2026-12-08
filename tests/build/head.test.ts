@@ -47,6 +47,37 @@ describe('head', () => {
     });
   });
 
+  test('the home page describes him in its own words', () => {
+    const data = jsonLd(head(IT_HOME, ASSETS).value);
+    expect(data.description).toBe('Descrizione');
+  });
+
+  test('an article says what it is, when it came out and who wrote it', () => {
+    const out = head(
+      {
+        ...IT_HOME,
+        kind: 'post',
+        path: '/it/scritti/un-articolo/',
+        title: 'Un articolo – Dario Cancelliere',
+        ogImage: '/images/og/un-articolo.png',
+        article: { headline: 'Un articolo', published: '2026-12-08' },
+      },
+      ASSETS,
+    ).value;
+    expect(out).toContain('<meta property="article:published_time" content="2026-12-08">');
+    const data = jsonLd(out);
+    expect(data).toMatchObject({
+      '@type': 'BlogPosting',
+      headline: 'Un articolo',
+      description: 'Descrizione',
+      datePublished: '2026-12-08',
+      inLanguage: 'it',
+      url: 'https://dariocancelliere.it/it/scritti/un-articolo/',
+      image: 'https://dariocancelliere.it/images/og/un-articolo.png',
+      author: { '@type': 'Person', name: 'Dario Cancelliere', url: 'https://dariocancelliere.it/' },
+    });
+  });
+
   test('other pages carry no person data', () => {
     expect(head({ ...IT_HOME, kind: 'page', path: '/it/progetti/' }, ASSETS).value).not.toContain(
       'ld+json',

@@ -11,6 +11,8 @@ export interface PageMeta {
   ogImage: string;
   noindex?: boolean;
   kind: 'home' | 'page' | 'post';
+  /** For an article: its own title, without the site's name, and the day it came out. */
+  article?: { headline: string; published: string };
 }
 
 export interface Assets {
@@ -20,17 +22,33 @@ export interface Assets {
 
 const LOCALES: Record<Lang, string> = { en: 'en_US', it: 'it_IT' };
 
-function person(): string {
-  const data = {
+const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
+
+function person(meta: PageMeta): string {
+  return json({
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: SITE.name,
     url: absolute('/'),
+    description: meta.description,
     jobTitle: 'Lead Engineer',
     worksFor: { '@type': 'Organization', name: 'Numen', url: 'https://numen.it' },
     sameAs: [SITE.github, SITE.linkedin],
-  };
-  return JSON.stringify(data).replace(/</g, '\\u003c');
+  });
+}
+
+function posting(meta: PageMeta, article: NonNullable<PageMeta['article']>): string {
+  return json({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: article.headline,
+    description: meta.description,
+    datePublished: article.published,
+    inLanguage: meta.lang,
+    url: absolute(meta.path),
+    image: absolute(meta.ogImage),
+    author: { '@type': 'Person', name: SITE.name, url: absolute('/') },
+  });
 }
 
 /** Sets the theme before the first paint, so a stored choice never flashes the other one. */
@@ -65,7 +83,12 @@ ${meta.noindex ? raw('<meta name="robots" content="noindex">\n') : ''}<link rel=
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="${LOCALES[meta.lang]}">
 <meta property="og:locale:alternate" content="${LOCALES[other]}">
-<meta name="twitter:card" content="summary_large_image">
+${
+  meta.article
+    ? html`<meta property="article:published_time" content="${meta.article.published}">
+`
+    : ''
+}<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -78,5 +101,5 @@ ${FONT_PRELOADS.map(
 `,
   )}<script>${raw(THEME_BOOT)}</script>
 <script type="module" src="${assets.entry}"></script>
-${meta.kind === 'home' ? html`<script type="application/ld+json">${raw(person())}</script>` : ''}`;
+${meta.kind === 'home' ? html`<script type="application/ld+json">${raw(person(meta))}</script>` : ''}${meta.article ? html`<script type="application/ld+json">${raw(posting(meta, meta.article))}</script>` : ''}`;
 }

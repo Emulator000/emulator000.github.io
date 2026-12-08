@@ -23,8 +23,8 @@ export const roles: Role[] = [
     title: { en: 'Senior, then lead software engineer', it: 'Senior, poi lead software engineer' },
     place: { en: 'remote, with trips to Bonn', it: 'da remoto, con qualche viaggio a Bonn' },
     summary: {
-      en: 'I reviewed code, talked through design decisions with the team and helped the other engineers. We had services in Rust, Python, Node.js and Java, React front ends, and Kubernetes on Azure and Google Cloud.',
-      it: 'Rivedevo il codice, discutevo le scelte di architettura con il team e davo una mano agli altri sviluppatori. Avevamo servizi in Rust, Python, Node.js e Java, front end in React e Kubernetes su Azure e Google Cloud.',
+      en: 'I reviewed code, talked through design decisions with the team and helped the other engineers. We had services in Rust, Python, Node.js and Java, React front ends and Kubernetes on Azure and Google Cloud.',
+      it: 'Rivedevo il codice, discutevo le scelte di architettura con il team e affiancavo gli altri sviluppatori. Avevamo servizi in Rust, Python, Node.js e Java, front end in React e Kubernetes su Azure e Google Cloud.',
     },
   },
   {
@@ -36,8 +36,8 @@ export const roles: Role[] = [
     title: { en: 'Senior software engineer', it: 'Senior software engineer' },
     place: { en: 'Rome', it: 'Roma' },
     summary: {
-      en: 'Rust and C: eBPF programs in the Linux kernel, and gRPC services with mTLS.',
-      it: 'Rust e C: codice eBPF nel kernel Linux e servizi gRPC con mTLS.',
+      en: 'Rust and C for eBPF programs in the Linux kernel and gRPC services with mTLS.',
+      it: 'Rust e C per codice eBPF nel kernel Linux e servizi gRPC con mTLS.',
     },
   },
   {
@@ -49,8 +49,8 @@ export const roles: Role[] = [
     title: { en: 'Software engineer', it: 'Software engineer' },
     place: { en: 'Milan', it: 'Milano' },
     summary: {
-      en: 'I wrote services in Rust and Elixir and front ends in Elm; we used GraphQL and event sourcing.',
-      it: 'Scrivevo servizi in Rust ed Elixir e front end in Elm; usavamo GraphQL ed event sourcing.',
+      en: 'Services in Rust and Elixir and front ends in Elm, with GraphQL and event sourcing.',
+      it: 'Servizi in Rust ed Elixir e front end in Elm, con GraphQL ed event sourcing.',
     },
   },
   {
@@ -84,8 +84,8 @@ export const roles: Role[] = [
     title: { en: 'Web and Android developer', it: 'Sviluppatore web e Android' },
     place: { en: 'Emilia and Lombardy', it: 'Emilia e Lombardia' },
     summary: {
-      en: 'PHP sites with Symfony and Magento, a CMS I wrote myself, and Android apps in plain Java. I also looked after the Linux servers the sites ran on.',
-      it: 'Siti in PHP con Symfony e Magento, un CMS scritto da me e app Android in Java puro. Mi occupavo anche dei server Linux su cui giravano i siti.',
+      en: 'I built PHP sites with Symfony and Magento, a CMS of my own and Android apps in plain Java, and looked after the Linux servers the sites ran on.',
+      it: 'Sviluppavo siti in PHP con Symfony e Magento, un CMS tutto mio e app Android in Java puro, e mi occupavo dei server Linux su cui giravano i siti.',
     },
   },
 ];

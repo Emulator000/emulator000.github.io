@@ -1,14 +1,14 @@
 ---
 title: "Building software with AI agents"
 date: 2026-12-08
-description: "Since the start of 2026 I haven't typed code by hand. This is how I work with AI agents, and how we share the same setup across the team at Numen."
+description: "Since the start of 2026 AI agents have written all my code. How I work with them, what the research says and how we share the same process at Numen."
 translationOf: sviluppare-software-con-gli-agenti-ai
 ---
-Since the start of 2026 I haven't typed code by hand. AI agents write it. I write the spec and hand it to an agent, and when the change is ready I read the diff and try it myself before it ships.
+Since the start of 2026 I've worked from a spec for every change and left the coding to an AI agent. When the agent has finished, I read the diff and try the change myself before it ships.
 
-## How I work
+## From spec to release
 
-I usually work with Claude Code and Codex, and I start from a spec even for a small fix.
+I usually work with Claude Code and Codex. Even for a small fix, I start by writing down what needs to change and how I'll check it.
 
 ```flow
 Spec: agree on the problem and on how we'll know the change is ready
@@ -20,20 +20,20 @@ Feature gate: after the merge, we choose who can use the feature
 CI/CD: the checks run on every push, and the pipeline handles the deploy
 ```
 
-The spec is the part I care about most. If I leave a detail out, the agent will usually make that decision for me, and it won't say so. In the plan I break the work into changes I can review in one go, and each step gets a test.
+I pay closest attention to the spec because an agent will usually settle any detail I leave open without telling me what it decided. When I turn the spec into a plan, I keep each change small enough to review in one sitting and give it a test of its own.
 
-For the review I open a new session, so the agent sees the diff without the conversation that produced it. An agent that wrote the code tends to agree with itself. Then I read it myself. I still read code every day.
+An agent tends to agree with the code it has just written, so for review I open a fresh session where it can read the diff without the conversation that led to it. Then I read the diff myself, which means reading code is still part of my day.
 
-After that I try the change. The tests tell me the code does what I asked for. Trying it tells me whether I asked for the right thing.
+Once the tests confirm that the code does what I asked, I try the change myself to see whether I asked for the right thing.
 
-## What the numbers say
+## What the research says
 
-I'm not the only one working like this, and the research is less clear-cut than the headlines.
+Other developers work this way too, though the studies paint a more mixed picture than the headlines suggest.
 
-In Stack Overflow's survey, 70% of respondents used AI tools for development or planned to in 2023, and 84% did in 2025. Over the same years, the share who trusted the accuracy of the output went from 42% to 33%.
+In the 2023 Stack Overflow survey, 70% of respondents used AI tools for development or planned to use them. By 2025 that share had risen to 84%, while the share who trusted the accuracy of the output had fallen from 42% to 33%.
 
 ```chart
-title: What Stack Overflow respondents said about AI tools
+title: Stack Overflow respondents who use or plan to use AI tools, and who trust their output
 unit: "%"
 series: [Use or plan to use AI tools, Trust the accuracy of the output]
 rows:
@@ -44,12 +44,12 @@ source: Stack Overflow Developer Survey, 2023 to 2025
 href: https://survey.stackoverflow.co/2025/ai
 ```
 
-In 2026 the survey asked different questions, so the chart stops at 2025. That year 83% of respondents used at least one AI tool at work. Among those who answered the question on trust, 48% said they trust the output when they can check it easily, and 6.6% trust it for many tasks, important work decisions included. That matches my experience: the output is often good, and I still check all of it.
+The chart ends in 2025 because Stack Overflow changed the questions in 2026. In the 2026 survey, 83% of respondents used at least one AI tool at work. Of those who answered the question about trust, 48% trusted the output when they could easily check it, and 6.6% trusted it for many tasks, including important decisions at work. In my own work the output is often good, and I still check all of it.
 
-The study I find most useful is METR's, from 2025. Experienced open-source developers brought real issues from their own projects, and for each issue METR decided at random whether they could use AI. The developers expected to spend 24% less time per issue. When AI was allowed, they took 19% longer.
+The study I find most useful is the one METR ran in 2025 with experienced open-source developers working on real issues from their own projects. METR assigned AI access at random for each issue. The developers expected to spend 24% less time per issue with AI, but when they could use it they took 19% longer.
 
 ```chart
-title: Time per issue when developers could use AI, compared with working without it (below zero is faster)
+title: Time per issue with AI access compared with time without it (negative values mean less time)
 unit: "%"
 series: [Change from the time without AI]
 rows:
@@ -60,16 +60,16 @@ source: METR, July 2025
 href: https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
 ```
 
-METR started a second experiment in August 2025 and published an update in February 2026. This time the estimates pointed to a speedup, but the ranges also allowed for a slowdown, and some developers didn't want to take part or left out the issues they wanted to do with AI. METR says that makes the size of any speedup hard to pin down. That doesn't surprise me, because the tools changed a lot that year.
+METR began a second experiment in August 2025. In its February 2026 update, the estimates pointed to a speedup, though the ranges were wide enough to allow for a slowdown. Some developers declined to participate, while others left out issues they wanted to work on with AI. METR says that makes the size of any speedup hard to estimate, and the tools themselves changed a lot over that year.
 
-The big companies report how much of their code comes from AI, each in its own way. In October 2024 Google said AI generated more than a quarter of its new code, reviewed and accepted by engineers. In April 2026 Sundar Pichai put the share of new code generated by AI and approved by engineers at 75%, up from 50% the previous autumn. Anthropic counts lines merged into production, and in May 2026 it attributed more than 80% of them to Claude. GitHub counts pull requests: by September 2026 more than 40% started from an agent's draft, up from 17% in March.
+The large companies measure AI's contribution to their code in different ways. In October 2024 Google said AI generated more than a quarter of its new code, which engineers reviewed and accepted. By April 2026 Sundar Pichai put the share generated by AI and approved by engineers at 75%, up from 50% the previous fall. Anthropic counts lines merged into production and in May 2026 attributed more than 80% of them to Claude. GitHub counts pull requests, and by September 2026 more than 40% began as an agent's draft, up from 17% in March.
 
-What interests me most is what this does to teams. In 2024 DORA found that teams using more AI tended to ship changes a little more slowly, with less stable releases, and the researchers suggested bigger changes, which are harder to review, as one reason. In 2025 higher AI use went with higher throughput, but delivery was still less stable. Their summary is "AI is an amplifier": it magnifies the strengths of organisations that work well and the problems of the ones that struggle. Among the capabilities they found make the difference are working in small batches, strong version control and a good internal platform.
+I'm most interested in how this affects a team. In 2024 DORA found that teams using more AI tended to ship changes a little more slowly and their releases were less stable. The researchers suggested that larger changes might help explain this, since they take more work to review. In 2025 teams using more AI had higher throughput, though releases were still less stable. When DORA says "AI is an amplifier," it means that AI magnifies the strengths of organizations that work well and the problems of those that struggle. The capabilities DORA found make the difference include working in small batches, strong version control and a good internal platform.
 
-Faros compared the same teams' quarters of higher and lower AI use. In the higher ones, each developer completed 21% more tasks and merged 98% more pull requests, but the median time in review was 91% longer, pull requests were 154% bigger on average and there were 9% more bugs per developer.
+Faros compared quarters of higher and lower AI use within the same teams. In quarters with higher use, each developer completed 21% more tasks and merged 98% more pull requests. Those pull requests were 154% larger on average, median time in review rose by 91%, and the number of bugs per developer was 9% higher.
 
 ```chart
-title: The same teams in quarters with more AI use, compared with quarters with less
+title: Quarters of higher AI use compared with quarters of lower use on the same teams
 unit: "%"
 signed: true
 series: [Change]
@@ -83,23 +83,23 @@ source: Faros AI, The AI Productivity Paradox, 2025
 href: https://www.faros.ai/blog/ai-productivity-paradox-report-2025
 ```
 
-Anthropic says the same about its own engineers: with more code coming through, human review has become the bottleneck. That's why, in the way I work, the review and the size of each change get so much attention.
+Anthropic reports that as its engineers produce more code, human review has become the bottleneck. That's one reason I keep each change small enough to read carefully.
 
-Security is its own question. In Veracode's October 2026 tests, the 18 models it tried passed 62% of its security checks on average. It's one more reason I read the diff myself.
+Another reason I read the diff myself is security. In October 2026 Veracode tested 18 models and found that on average they passed 62% of its security checks.
 
-## How we do it at Numen
+## How we work at Numen
 
-At Numen we work this way as a team. We wrote the process down as shared skills: instructions every engineer gives to their agents, so a spec, a plan or a review follows the same steps whoever starts it. They cover:
+At Numen we've written this process down as a set of shared skills. Each engineer gives their agents the same instructions, so a spec, a plan or a code review follows the same steps whoever starts the work. They cover:
 
-- writing a specification and turning it into a plan with implementation phases;
-- hybrid code reviews, an agent's pass and then a person's;
-- unit tests the agents write on their own, from the spec;
-- end-to-end scenarios from the spec;
-- a feature gate for every new feature, so we can merge before we release;
-- CI/CD pipelines with the same checks for everyone;
-- a local development setup that works the same on every machine.
+- Writing the spec and breaking implementation into phases in the plan
+- Reviewing the code in two passes, first by an agent and then by a person
+- Having agents use the spec to write unit tests on their own
+- Deriving end-to-end scenarios from the spec
+- Putting each new feature behind a gate so we can merge it before release
+- Running the same checks for everyone in the CI/CD pipelines
+- Setting up a local development environment that works the same on every machine
 
-The tools keep the process the same across the team without anyone having to enforce it. When someone joins, they start with the same local setup and the same skills as the rest of us.
+The tools keep the process the same across the team without anyone having to enforce it. An engineer joining the team starts with the same local setup and skills the rest of us use.
 
 ## Sources
 

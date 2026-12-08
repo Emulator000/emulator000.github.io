@@ -2,8 +2,8 @@
 title: Working with AI agents
 ---
 
-Since the start of 2026 I haven’t typed code by hand. AI agents write it. I decide what to build, pick an architecture that fits the infrastructure it will run on, review the code and check the finished work myself.
+Since the start of 2026 I haven’t written code by hand. AI agents write it, while I decide what to build, choose an architecture that fits the infrastructure it will run on, review the code and test the finished work myself.
 
-For each project I tell the agents which patterns to follow and which rules the code has to meet, and I set up tests that catch a change that breaks something. They write much faster than I do, and the code usually looks like what I’d have written myself. Sometimes I like theirs better.
+For each project I give the agents the patterns to follow and the rules the code has to meet, and I set up tests that catch changes that break something. They write far faster than I could, and their code is usually very close to what I would have written, though now and then I like their solution better.
 
-I’m still the one in control. If something needs work it goes back to the agent, and I try the changes myself before I decide what ships. I get through a lot more this way, and I can keep up with new tools and technologies as they come out.
+Anything that needs more work goes back to the agent, and I try every change myself before deciding what ships. Working this way I get much more done, and I can keep up with new tools and technologies as they come out.

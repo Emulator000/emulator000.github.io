@@ -1,7 +1,7 @@
 ---
 title: "How to cache structs in Rust"
 date: 2020-09-28
-description: "A small async cache for structs in Rust, and when it is worth reaching for one."
+description: "A small async cache for structs in Rust, how it works and when it’s worth reaching for one."
 ---
 ## The cache
 
