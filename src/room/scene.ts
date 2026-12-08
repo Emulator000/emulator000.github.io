@@ -25,7 +25,7 @@ import {
 } from './layout.ts';
 import { SCREEN_LOOK, neonColor, paintCode, paintRgb, paintWindow } from './paint.ts';
 import { easeLamp, lampLight, sceneDaylight, screenGlow } from './lamp.ts';
-import { ROOM_QUALITY } from './quality.ts';
+import { ROOM_QUALITY, ROOM_RENDERER } from './quality.ts';
 
 type Renderer = Awaited<ReturnType<typeof createRenderer>>['renderer'];
 type Mesh = ReturnType<Renderer['createMesh']>;
@@ -334,12 +334,7 @@ export async function createRoom(
   canvas: HTMLCanvasElement,
   options: RoomOptions,
 ): Promise<RoomHandle> {
-  const { renderer, backend } = await createRenderer(
-    canvas,
-    ROOM_QUALITY,
-    // The room lives inside a page: no engine splash over it.
-    { splash: false },
-  );
+  const { renderer, backend } = await createRenderer(canvas, ROOM_QUALITY, ROOM_RENDERER);
   renderer.resize();
   const observer = new ResizeObserver(() => renderer.resize());
   observer.observe(canvas);
