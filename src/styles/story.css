@@ -44,10 +44,11 @@
 .stage > canvas:active {
   cursor: grabbing;
 }
-/* Where the room runs, the still is never painted: the stage keeps the story's colour and the
-   room fades in as soon as it is ready. The stills are for browsers that cannot run it. */
-.room .stage .still {
-  display: none;
+/* The still holds the room's place until the live room is ready, which waits for the visitor to
+   move: the room fades in over it, and it leaves once the room is in. Browsers that cannot run
+   the room keep it. */
+.stage .still {
+  transition: opacity 0s 450ms;
 }
 .stage > canvas {
   opacity: 0;

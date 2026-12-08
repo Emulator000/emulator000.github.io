@@ -153,17 +153,18 @@ test('the room fades in once it is ready, instead of appearing at once', async (
   expect(parseFloat(style.fade)).toBeGreaterThan(0.3);
 });
 
-test('a browser that runs the room never shows the still: a plain colour, then the room', async ({
+test('the still holds the room’s place until the live room is in, then leaves', async ({
   page,
 }) => {
-  await page.goto('/?debug');
+  await page.goto('/');
   expect(await page.evaluate(() => document.documentElement.classList.contains('room'))).toBe(true);
-  expect(await page.locator('.stage .still').evaluate((el) => getComputedStyle(el).display)).toBe(
-    'none',
-  );
-  await expect
-    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
-    .toBe(true);
+  // The room waits for the visitor; until then its picture stands in for it.
+  const still = page.locator('.stage .still');
+  expect(await still.evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+  expect(await still.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  await page.mouse.wheel(0, 400);
+  await expect(page.locator('.stage')).toHaveAttribute('data-live', '', { timeout: 20_000 });
+  await expect.poll(() => still.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
 });
 
 test('with reduced motion the stills stay, and nothing waits for the room', async ({ browser }) => {
@@ -424,4 +425,68 @@ test('on the 404 the screen’s terminal answers: cd takes the visitor somewhere
   await page.keyboard.type('cd writing');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/writing\/$/);
+});
+
+test('the room waits for the visitor: nothing of it loads at the top, the first scroll brings it', async ({
+  page,
+}) => {
+  const roomFiles: string[] = [];
+  page.on('request', (r) => {
+    if (/\/assets\/(room|renderer|device|controls|full)-/.test(r.url())) roomFiles.push(r.url());
+  });
+  await page.goto('/');
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(1500);
+  expect(roomFiles).toEqual([]);
+  await page.mouse.wheel(0, 400);
+  await expect(page.locator('.stage')).toHaveAttribute('data-live', '', { timeout: 20_000 });
+  expect(roomFiles.length).toBeGreaterThan(0);
+});
+
+test('on a phone the room holds still while the page scrolls, and draws again once it stops', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the room moves between chapter boxes on phones');
+  await page.goto('/?debug');
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
+    .toBe(true);
+  await page.evaluate(() =>
+    document.getElementById('y2026')?.scrollIntoView({ block: 'start', behavior: 'instant' }),
+  );
+  await page.waitForTimeout(400);
+  // A long scroll through several chapters, a step every frame, as a finger would.
+  const paintsBefore = await page.evaluate(() => window.__room!.paints);
+  const drawn = await page.evaluate(
+    () =>
+      new Promise<{ frames: number; drawn: number }>((done) => {
+        const before = window.__room!.frames;
+        let frames = 0;
+        const step = () => {
+          scrollBy(0, 40);
+          frames += 1;
+          if (frames < 90) requestAnimationFrame(step);
+          else done({ frames, drawn: window.__room!.frames - before });
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+  // Only a frame for each chapter the room moved into, not one for every frame of the scroll.
+  expect(drawn.drawn).toBeLessThan(drawn.frames / 4);
+  // Its monitor stays dark through the scroll, and wakes once the visitor stops.
+  expect(await page.evaluate(() => window.__room!.paints)).toBe(paintsBefore);
+  await expect.poll(() => page.evaluate(() => window.__room!.paints)).toBeGreaterThan(paintsBefore);
+  const resting = await page.evaluate(() => window.__room!.frames);
+  await expect.poll(() => page.evaluate(() => window.__room!.frames)).toBeGreaterThan(resting + 5);
+});
+
+test('the room prepares every era while the visitor reads, not while they scroll', async ({
+  page,
+}) => {
+  await page.goto('/?debug');
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
+    .toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__room!.built), { timeout: 15_000 }).toBe(8);
 });

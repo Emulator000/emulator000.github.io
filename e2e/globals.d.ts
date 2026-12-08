@@ -7,6 +7,12 @@ declare global {
       readonly lamp: number;
       readonly deskLift: number;
       readonly era: string;
+      /** Frames drawn so far. */
+      readonly frames: number;
+      /** Eras built so far. */
+      readonly built: number;
+      /** Times the screen has been painted. */
+      readonly paints: number;
     };
     __roomDebug?: {
       screenPoint(): { x: number; y: number } | null;

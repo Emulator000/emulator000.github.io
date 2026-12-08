@@ -37,6 +37,9 @@ export function initVersus(
   const first = doc.querySelector<HTMLElement>('.intro-dev');
   if (!story || !first) return;
   let queued = false;
+  // What was last written. A write that changes nothing still restyles every element in the
+  // story, on every scroll step: past the hand-off, scrolling on writes nothing.
+  let written = { a: '', b: '', done: false };
   const update = () => {
     queued = false;
     // Finished a little before the first screen has fully gone, so landing on the next heading
@@ -45,9 +48,11 @@ export function initVersus(
     const { straighten, wipe } = options.reduced
       ? { straighten: t < 0.5 ? 0 : 1, wipe: t < 0.5 ? 0 : 1 }
       : introPhases(t);
-    story.style.setProperty('--a', ease(straighten).toFixed(3));
-    story.style.setProperty('--b', ease(wipe).toFixed(3));
-    story.toggleAttribute('data-intro-done', wipe >= 0.999);
+    const next = { a: ease(straighten).toFixed(3), b: ease(wipe).toFixed(3), done: wipe >= 0.999 };
+    if (next.a !== written.a) story.style.setProperty('--a', next.a);
+    if (next.b !== written.b) story.style.setProperty('--b', next.b);
+    if (next.done !== written.done) story.toggleAttribute('data-intro-done', next.done);
+    written = next;
   };
   addEventListener(
     'scroll',

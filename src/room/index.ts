@@ -18,6 +18,12 @@ declare global {
       readonly lamp: number;
       readonly deskLift: number;
       readonly era: string;
+      /** Frames drawn so far. */
+      readonly frames: number;
+      /** Eras built so far. */
+      readonly built: number;
+      /** Times the screen has been painted. */
+      readonly paints: number;
     };
     __roomDebug?: {
       screenPoint(): { x: number; y: number } | null;
@@ -54,6 +60,12 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
   // The 404 page shows today's desk straight on, its screen showing the error for this address.
   const lost = stage.dataset.screen === '404';
   let room: RoomHandle;
+  // The rest of the room's script comes down beside its start, not after it.
+  const extras = stillEra
+    ? null
+    : Promise.all([import('./controls.ts'), import('./synth.ts'), import('./full.ts')]);
+  // Its start is the heaviest moment it has: never in the middle of a scroll.
+  await scrollPause();
   try {
     room = await createRoom(canvas, {
       still: stillEra,
@@ -126,6 +138,17 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
       });
     };
     addEventListener('scroll', schedule, { passive: true });
+    // While the page scrolls the room holds its frame, and draws again once it stops.
+    let settling: ReturnType<typeof setTimeout> | undefined;
+    addEventListener(
+      'scroll',
+      () => {
+        room.hold(true);
+        clearTimeout(settling);
+        settling = setTimeout(() => room.hold(false), 150);
+      },
+      { passive: true },
+    );
     addEventListener('resize', schedule);
     phone.addEventListener('change', schedule);
   } else {
@@ -188,6 +211,15 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
         get era() {
           return room.era;
         },
+        get frames() {
+          return room.drawn;
+        },
+        get built() {
+          return room.built;
+        },
+        get paints() {
+          return room.paints;
+        },
       };
     }
   };
@@ -212,11 +244,9 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
       check();
     },
   };
-  if (!stillEra) {
-    const { attachControls } = await import('./controls.ts');
-    const { createSynth } = await import('./synth.ts');
+  if (extras) {
+    const [{ attachControls }, { createSynth }, { attachFull }] = await extras;
     attachControls(mounted, stage, createSynth(mounted));
-    const { attachFull } = await import('./full.ts');
     attachFull(mounted);
     controlsReady = true;
     signal();
@@ -262,4 +292,20 @@ function paintEraScreen(
     ctx.fillRect(w * 0.48, h * 0.1, width + 24, height + 24);
     ctx.drawImage(img, w * 0.48 + 12, h * 0.1 + 12, width, height);
   }
+}
+
+/** Resolves once the page has not scrolled for a moment. */
+function scrollPause(quiet = 150): Promise<void> {
+  return new Promise((done) => {
+    const finish = () => {
+      removeEventListener('scroll', wait);
+      done();
+    };
+    let timer = setTimeout(finish, quiet);
+    function wait() {
+      clearTimeout(timer);
+      timer = setTimeout(finish, quiet);
+    }
+    addEventListener('scroll', wait, { passive: true });
+  });
 }

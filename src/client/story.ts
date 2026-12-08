@@ -43,9 +43,13 @@ export function initStory(doc: Document): void {
       }
     });
     // The menu wears the chapter's colours while it sits on the story, and the page's after.
+    // Written only when it changes: rewriting the same value still restyles the menu.
     if (nav) {
-      if (rect.bottom > nav.offsetHeight) nav.dataset.era = era;
-      else delete nav.dataset.era;
+      const wear = rect.bottom > nav.offsetHeight ? era : undefined;
+      if (nav.dataset.era !== wear) {
+        if (wear) nav.dataset.era = wear;
+        else delete nav.dataset.era;
+      }
     }
     if (era !== shownEra) {
       shownEra = era;

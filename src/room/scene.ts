@@ -71,6 +71,14 @@ export interface RoomHandle {
   setView(view: View | null): void;
   /** Stops halfway between two eras: the room settles on the nearer one, whole. */
   settle(): EraId;
+  /** How many frames it has drawn. */
+  readonly drawn: number;
+  /** How many eras it has built. */
+  readonly built: number;
+  /** How many times its screen has been painted. */
+  readonly paints: number;
+  /** Holds the frame while the page scrolls: drawn again only when what it shows changes. */
+  hold(on: boolean): void;
   /** Where the camera is this frame, and what it looks at: where the room is heard from. */
   readonly eye: [number, number, number];
   readonly lookAt: [number, number, number];
@@ -393,7 +401,18 @@ export async function createRoom(
     ROOM_RENDERER,
   );
   renderer.resize();
-  const observer = new ResizeObserver(() => renderer.resize());
+  // The canvas's size as the browser last laid it out. Read from the element on every frame, it
+  // forces a layout of the whole page, which a scroll has just changed: that read alone cost
+  // more than drawing. The engine's cssWidth and cssHeight read the element too.
+  const size = { width: canvas.clientWidth, height: canvas.clientHeight };
+  const aspect = () => (size.height > 0 ? size.width / size.height : 1);
+  const observer = new ResizeObserver(([entry]) => {
+    if (entry) {
+      size.width = entry.contentRect.width;
+      size.height = entry.contentRect.height;
+    }
+    renderer.resize();
+  });
   observer.observe(canvas);
 
   const env = createEnvironment({ nightFactor: 1, emissiveGain: 1.3, fogDensity: 0 });
@@ -622,7 +641,9 @@ export async function createRoom(
   /** What the screen shows in an era, until someone types on it. */
   let screenEra: EraId | null = null;
   let screenOwned = false;
+  let paints = 0;
   const paintDefaultScreen = (era: EraId) => {
+    paints += 1;
     screenEra = era;
     fitScreen(build(era).screen.part);
     if (screenOwned) return;
@@ -825,8 +846,28 @@ export async function createRoom(
   }
 
   let blending = false;
+  /** Frames actually drawn. */
+  let drawn = 0;
+  /**
+   * While the page scrolls the room holds its frame and leaves the GPU to the scrolling: it draws
+   * only when what it shows has changed (its era, its size, the view), and repaints none of its
+   * moving pictures. A phone moving the room from one chapter's box to the next draws once.
+   */
+  let held = false;
+  let shown = { position: NaN, width: 0, height: 0 };
+  const redraw = () => (shown = { position: NaN, width: 0, height: 0 });
   function render(_alpha: number, frameDt: number): void {
+    const now = { position, width: size.width, height: size.height };
+    if (
+      held &&
+      now.position === shown.position &&
+      now.width === shown.width &&
+      now.height === shown.height
+    )
+      return;
+    shown = now;
     time += frameDt;
+    drawn += 1;
     const { from, to, k } = blendAt(position);
     if ((from !== to) !== blending) {
       blending = from !== to;
@@ -903,9 +944,8 @@ export async function createRoom(
     }
     // Straight on, the camera stands as far back as the frame allows while seeing only wall.
     if (resting.fit) {
-      const aspect = renderer.cssHeight > 0 ? renderer.cssWidth / renderer.cssHeight : 1;
       rest.distance = view.distance = fitDistance({
-        aspect,
+        aspect: aspect(),
         fovYDeg: camera.fovYDeg,
         halfWidth: resting.fit.halfWidth,
         depthToWall: target[2] - resting.fit.wallZ,
@@ -917,7 +957,7 @@ export async function createRoom(
     camera.position[1] = target[1] + Math.sin(view.pitch) * view.distance;
     camera.position[2] = target[2] + Math.cos(view.yaw) * Math.cos(view.pitch) * view.distance;
     camera.lookAt(...target);
-    camera.updateMatrices(renderer.cssHeight > 0 ? renderer.cssWidth / renderer.cssHeight : 1);
+    camera.updateMatrices(aspect());
     raiseDesk(k < 0.5 ? from : to, frameDt);
     hideOccluders(k < 0.5 ? from : to, frameDt);
 
@@ -948,10 +988,13 @@ export async function createRoom(
       drawEra(to, from, grow);
     }
     const meshes = build(showing);
-    if (screenEra !== showing) paintDefaultScreen(showing);
+    // Moved into another era mid-scroll, the monitor stays dark and wakes once the scroll stops:
+    // painting and uploading a screen is the heaviest thing a frame does.
+    if (screenEra !== showing && !held) paintDefaultScreen(showing);
     else if (
       !screenOwned &&
       (options.screenMoves?.(showing) ?? showing !== '2026') &&
+      !held &&
       time - screenPainted > 1 / 12
     ) {
       screenPainted = time;
@@ -959,7 +1002,7 @@ export async function createRoom(
     }
     // The view outside moves: rain, lights in the windows, stars, clouds. Repainted about
     // fifteen times a second, for the era on screen only.
-    if (time - windowPainted > 1 / 15) {
+    if (!held && time - windowPainted > 1 / 15) {
       windowPainted = time;
       const spec = eraSpec(showing);
       const ctx = windowCanvas.getContext('2d');
@@ -972,10 +1015,12 @@ export async function createRoom(
       faceMaterial(windowTextures.get(showing)!, meshes.window.part, 1 - daylight * 0.55),
     );
     renderer.drawMesh(meshes.window.mesh, meshes.window.node.worldMatrix);
-    renderer.setMaterial(faceMaterial(screenTexture, meshes.screen.part, screenGlow(daylight)));
-    renderer.drawMesh(meshes.screen.mesh, meshes.screen.node.worldMatrix);
+    if (screenEra === showing) {
+      renderer.setMaterial(faceMaterial(screenTexture, meshes.screen.part, screenGlow(daylight)));
+      renderer.drawMesh(meshes.screen.mesh, meshes.screen.node.worldMatrix);
+    }
     if (meshes.rgb) {
-      if (time - rgbPainted > 1 / 20) {
+      if (!held && time - rgbPainted > 1 / 20) {
         rgbPainted = time;
         const ctx = rgbCanvas.getContext('2d');
         if (ctx) {
@@ -1034,9 +1079,13 @@ export async function createRoom(
     if (part) {
       if (part.role === 'lamp') {
         lampOn = 1 - lampOn;
+        redraw();
         options.onLamp?.();
       }
-      if (part.role === 'desk-button') deskGoal = deskGoal === 1 ? 0 : 1;
+      if (part.role === 'desk-button') {
+        deskGoal = deskGoal === 1 ? 0 : 1;
+        redraw();
+      }
       options.onPick(part);
     }
   });
@@ -1052,7 +1101,11 @@ export async function createRoom(
     setPosition(next) {
       position = next;
     },
+    hold(on) {
+      held = on;
+    },
     setTheme(next) {
+      redraw();
       theme = next;
     },
     screenChanged() {
@@ -1086,6 +1139,15 @@ export async function createRoom(
     get deskLift() {
       return deskProgress;
     },
+    get drawn() {
+      return drawn;
+    },
+    get built() {
+      return eras.size;
+    },
+    get paints() {
+      return paints;
+    },
     settle() {
       const { from, to, k } = blendAt(position);
       const era = k < 0.5 ? from : to;
@@ -1093,6 +1155,7 @@ export async function createRoom(
       return era;
     },
     setView(next) {
+      redraw();
       resting = next ?? options.view ?? CAMERA;
       target[0] = resting.target[0];
       target[1] = resting.target[1];
@@ -1133,5 +1196,23 @@ export async function createRoom(
     },
   };
   handle.resume();
+  // Every era built ahead, one at a time in the browser's idle moments: moving into a chapter
+  // then shows what is ready instead of building it in the middle of a scroll.
+  const idle = (next: () => void) =>
+    'requestIdleCallback' in window
+      ? requestIdleCallback(next, { timeout: 1000 })
+      : setTimeout(next, 200);
+  const buildAhead = () => {
+    const era = READING_ORDER.find((e) => !eras.has(e));
+    if (!era) return;
+    const meshes = build(era);
+    // Its click targets wait out of the way until its chapter comes.
+    if (era !== pickEra) {
+      for (const d of meshes.parts) if (d.pick !== null) renderer.updatePickable(d.pick, PARKED);
+      renderer.updatePickable(meshes.screen.pick, PARKED);
+    }
+    idle(buildAhead);
+  };
+  idle(buildAhead);
   return handle;
 }

@@ -67,4 +67,23 @@ describe('landing on the introduction', () => {
     expect(story.style.getPropertyValue('--b')).toBe('1.000');
     expect(story.hasAttribute('data-intro-done')).toBe(true);
   });
+
+  test('past the hand-off, scrolling on writes nothing: every write restyles the whole story', () => {
+    const story = page(1200);
+    initVersus(document, { reduced: false, schedule: (run) => run() });
+    let writes = 0;
+    const set = story.style.setProperty.bind(story.style);
+    story.style.setProperty = (...args: Parameters<CSSStyleDeclaration['setProperty']>) => {
+      writes += 1;
+      set(...args);
+    };
+    const mutations = new MutationObserver(() => {});
+    mutations.observe(story, { attributes: true });
+    for (const y of [1300, 1800, 2600, 4000]) {
+      Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    }
+    expect(writes).toBe(0);
+    expect(mutations.takeRecords()).toEqual([]);
+  });
 });
