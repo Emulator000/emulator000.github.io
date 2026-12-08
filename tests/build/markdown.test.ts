@@ -58,6 +58,23 @@ describe('charts in a post', () => {
     expect(diverging).toContain('<span class="value">+19%</span>');
   });
 
+  test('a signed chart shows its changes with their sign, even when all of them are up', () => {
+    const changes = html(
+      [
+        '```chart',
+        'title: Change',
+        'unit: "%"',
+        'signed: true',
+        'series: [Change]',
+        'rows:',
+        '  - [Pull requests, 98]',
+        '```',
+      ].join('\n'),
+    );
+    expect(changes).toContain('<span class="value">+98%</span>');
+    expect(changes).toContain('<figure class="chart">');
+  });
+
   test('a broken chart fails the build instead of shipping half a figure', () => {
     expect(() => html('```chart\ntitle: x\nrows: nope\n```')).toThrow(/chart/);
   });
