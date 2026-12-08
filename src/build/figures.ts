@@ -51,8 +51,7 @@ export function chartHtml(text: string): string {
   const values = spec.rows.flatMap((row) => row.slice(1) as number[]);
   const diverging = values.some((v) => v < 0);
   const max = Math.max(...values.map(Math.abs)) || 1;
-  const show = (v: number) =>
-    `${diverging ? (v < 0 ? '−' : '+') : ''}${Math.abs(v)}${spec.unit}`;
+  const show = (v: number) => `${diverging ? (v < 0 ? '−' : '+') : ''}${Math.abs(v)}${spec.unit}`;
   const cell = (v: number) =>
     `<td><span class="bar${v < 0 ? ' below' : ''}" style="--v:${Number((Math.abs(v) / max).toFixed(4))}"></span><span class="value">${escape(show(v))}</span></td>`;
   const head = `<thead><tr><td></td>${spec.series.map((s) => `<th scope="col">${escape(s)}</th>`).join('')}</tr></thead>`;
@@ -65,7 +64,7 @@ export function chartHtml(text: string): string {
   const source = spec.source
     ? `<p class="source">${spec.href ? `<a href="${escape(spec.href)}" rel="noopener">${escape(spec.source)}</a>` : escape(spec.source)}</p>`
     : '';
-  return `<figure class="chart${diverging ? ' diverging' : ''}"><figcaption>${escape(spec.title)}</figcaption><table>${head}${body}</table>${source}</figure>\n`;
+  return `<figure class="chart${diverging ? ' diverging' : ''}"><figcaption>${escape(spec.title)}</figcaption><table data-series="${spec.series.length}">${head}${body}</table>${source}</figure>\n`;
 }
 
 /** A flow of steps, one per line as `Name: what happens there`, as an ordered list. */

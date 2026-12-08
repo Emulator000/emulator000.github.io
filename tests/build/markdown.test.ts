@@ -65,9 +65,13 @@ describe('charts in a post', () => {
 
 describe('a flow in a post', () => {
   const flow = html(
-    ['```flow', 'Spec: what and why, before any code', 'Plan: small steps', 'Review: an agent, then me', '```'].join(
-      '\n',
-    ),
+    [
+      '```flow',
+      'Spec: what and why, before any code',
+      'Plan: small steps',
+      'Review: an agent, then me',
+      '```',
+    ].join('\n'),
   );
 
   test('becomes an ordered list of steps, each with its name and what happens there', () => {
