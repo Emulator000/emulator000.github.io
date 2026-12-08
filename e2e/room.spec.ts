@@ -156,13 +156,20 @@ test('the room fades in once it is ready, instead of appearing at once', async (
 test('the still holds the room’s place until the live room is in, then leaves', async ({
   page,
 }) => {
+  // The room's script is held back, as on a slow connection; until it is in, the picture stands
+  // in for the room.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/\/assets\/room-/, async (route) => {
+    await held;
+    await route.continue();
+  });
   await page.goto('/');
   expect(await page.evaluate(() => document.documentElement.classList.contains('room'))).toBe(true);
-  // The room waits for the visitor; until then its picture stands in for it.
   const still = page.locator('.stage .still');
   expect(await still.evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
   expect(await still.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
-  await page.mouse.wheel(0, 400);
+  release();
   await expect(page.locator('.stage')).toHaveAttribute('data-live', '', { timeout: 20_000 });
   await expect.poll(() => still.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
 });
@@ -427,20 +434,13 @@ test('on the 404 the screen’s terminal answers: cd takes the visitor somewhere
   await expect(page).toHaveURL(/\/writing\/$/);
 });
 
-test('the room waits for the visitor: nothing of it loads at the top, the first scroll brings it', async ({
+// Started on the first touch, the room's start fell in the middle of the visitor's first scrolls,
+// and on an iPhone the page went white in places and the room came in half drawn.
+test('the room starts by itself while the page loads, without waiting for a scroll or a touch', async ({
   page,
 }) => {
-  const roomFiles: string[] = [];
-  page.on('request', (r) => {
-    if (/\/assets\/(room|renderer|device|controls|full)-/.test(r.url())) roomFiles.push(r.url());
-  });
   await page.goto('/');
-  await page.waitForLoadState('load');
-  await page.waitForTimeout(1500);
-  expect(roomFiles).toEqual([]);
-  await page.mouse.wheel(0, 400);
   await expect(page.locator('.stage')).toHaveAttribute('data-live', '', { timeout: 20_000 });
-  expect(roomFiles.length).toBeGreaterThan(0);
 });
 
 test('on a phone the room holds still while the page scrolls, and draws again once it stops', async ({

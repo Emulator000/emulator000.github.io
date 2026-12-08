@@ -1,5 +1,4 @@
 import { startStills } from '../room/stills.ts';
-import { INTENT_EVENTS, startsAtOnce } from './room-start.ts';
 import { initEmail } from './email.ts';
 import { initMenu } from './menu.ts';
 import { initStory } from './story.ts';
@@ -42,30 +41,18 @@ if (stage) {
           else giveUp();
         })
         .catch(giveUp);
-    const watch = () =>
-      new IntersectionObserver(
-        (entries, observer) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            observer.disconnect();
-            load();
-          }
-        },
-        { rootMargin: '100% 0px' },
-      ).observe(stage);
-    const opened = {
-      scrollY,
-      covered: stage.querySelector('.intro-art') !== null,
-      search: location.search,
-      hash: location.hash,
-    };
-    if (startsAtOnce(opened)) watch();
-    else {
-      const start = () => {
-        for (const name of INTENT_EVENTS) removeEventListener(name, start);
-        watch();
-      };
-      for (const name of INTENT_EVENTS) addEventListener(name, start, { passive: true });
-    }
+    // It starts as the page loads, never on the first touch: started then, its start fell in the
+    // middle of the visitor's first scrolls, and on an iPhone the page went white in places and
+    // the room came in half drawn.
+    new IntersectionObserver(
+      (entries, observer) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer.disconnect();
+          load();
+        }
+      },
+      { rootMargin: '100% 0px' },
+    ).observe(stage);
   }
 }
 

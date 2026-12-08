@@ -44,9 +44,8 @@
 .stage > canvas:active {
   cursor: grabbing;
 }
-/* The still holds the room's place until the live room is ready, which waits for the visitor to
-   move: the room fades in over it, and it leaves once the room is in. Browsers that cannot run
-   the room keep it. */
+/* The still holds the room's place until the live room is ready: the room fades in over it, and
+   it leaves once the room is in. Browsers that cannot run the room keep it. */
 .stage .still {
   transition: opacity 0s 450ms;
 }
