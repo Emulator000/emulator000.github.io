@@ -22,15 +22,15 @@ describe('head', () => {
   test('links both languages and an English x-default', () => {
     const out = head(IT_HOME, ASSETS).value;
     expect(out).toContain(
-      '<link rel="alternate" hreflang="en" href="https://www.dariocancelliere.it/">',
+      '<link rel="alternate" hreflang="en" href="https://dariocancelliere.it/">',
     );
     expect(out).toContain(
-      '<link rel="alternate" hreflang="it" href="https://www.dariocancelliere.it/it/">',
+      '<link rel="alternate" hreflang="it" href="https://dariocancelliere.it/it/">',
     );
     expect(out).toContain(
-      '<link rel="alternate" hreflang="x-default" href="https://www.dariocancelliere.it/">',
+      '<link rel="alternate" hreflang="x-default" href="https://dariocancelliere.it/">',
     );
-    expect(out).toContain('<link rel="canonical" href="https://www.dariocancelliere.it/it/">');
+    expect(out).toContain('<link rel="canonical" href="https://dariocancelliere.it/it/">');
   });
 
   test('the home page says who he is with GitHub and LinkedIn only', () => {
@@ -63,7 +63,7 @@ describe('head', () => {
   test('uses absolute social images and the day colour for the browser bar', () => {
     const out = head(IT_HOME, ASSETS).value;
     expect(out).toContain(
-      '<meta property="og:image" content="https://www.dariocancelliere.it/images/og/it.png">',
+      '<meta property="og:image" content="https://dariocancelliere.it/images/og/it.png">',
     );
     // Day for everyone: the browser bar never follows the system into dark.
     expect(out).toContain('<meta name="theme-color" content="#F6F5F2">');

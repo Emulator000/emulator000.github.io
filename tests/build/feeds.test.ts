@@ -29,26 +29,26 @@ describe('feeds', async () => {
   test('rss lists posts newest first with absolute links', () => {
     const xml = rss(content.posts, 'en');
     expect(xml.indexOf('cache-structs')).toBeLessThan(xml.indexOf('older'));
-    expect(xml).toContain('<link>https://www.dariocancelliere.it/writing/cache-structs/</link>');
+    expect(xml).toContain('<link>https://dariocancelliere.it/writing/cache-structs/</link>');
     expect(xml).not.toContain('monolite');
   });
 
   test('the sitemap leaves out pages that are not indexed', () => {
     const xml = sitemap(routes(content));
-    expect(xml).toContain('<loc>https://www.dariocancelliere.it/it/</loc>');
+    expect(xml).toContain('<loc>https://dariocancelliere.it/it/</loc>');
     expect(xml).not.toContain('/system/');
     expect(xml).not.toContain('404');
   });
 
   test('robots points at the sitemap', () => {
-    expect(robots()).toContain('Sitemap: https://www.dariocancelliere.it/sitemap.xml');
+    expect(robots()).toContain('Sitemap: https://dariocancelliere.it/sitemap.xml');
   });
 
   test('llms.txt starts with the name and puts Numen first', () => {
     const txt = llmsTxt(content);
     expect(txt.startsWith('# Dario Cancelliere\n')).toBe(true);
     expect(txt.indexOf('Numen')).toBeLessThan(txt.indexOf('DriftEngine'));
-    expect(txt).toContain('https://www.dariocancelliere.it/llms-full.txt');
+    expect(txt).toContain('https://dariocancelliere.it/llms-full.txt');
   });
 
   test('llms-full.txt is plain text', () => {

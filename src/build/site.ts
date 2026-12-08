@@ -1,7 +1,7 @@
 import type { Lang } from '../content/types.ts';
 
 export const SITE = {
-  origin: 'https://www.dariocancelliere.it',
+  origin: 'https://dariocancelliere.it',
   name: 'Dario Cancelliere',
   github: 'https://github.com/Emulator000',
   linkedin: 'https://www.linkedin.com/in/dario-cancelliere-5a388543/',
