@@ -7,6 +7,7 @@ import { llmsFull, llmsTxt, robots, rss, sitemap } from '../src/build/feeds.ts';
 import { routes } from '../src/build/routes.ts';
 import { runPrivacyScan } from './privacy.ts';
 import { NAMES } from '../src/build/drawn.ts';
+import { redirectFiles } from '../src/build/redirects.ts';
 
 const DIST = join(ROOT, 'dist');
 
@@ -52,11 +53,16 @@ export async function buildSite(): Promise<void> {
     'llms-full.txt': llmsFull(content),
     [NAMES.path.slice(1)]: NAMES.body,
   };
+  // The old site's addresses: a page at each that moves on, and its feed at its old address.
+  extras['blog/atom.xml'] = rss(content.posts, 'en');
+  for (const [name, text] of redirectFiles()) extras[name] = text;
   for (const [name, text] of Object.entries(extras)) {
     await mkdir(dirname(join(DIST, name)), { recursive: true });
     await writeFile(join(DIST, name), text);
   }
-  console.log(`built ${list.length} pages and ${Object.keys(extras).length} feeds into dist/`);
+  console.log(
+    `built ${list.length} pages and ${Object.keys(extras).length} other files into dist/`,
+  );
   if (!(await runPrivacyScan(['dist'])))
     throw new Error('the privacy scan found forbidden terms in dist/');
 }

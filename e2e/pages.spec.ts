@@ -259,3 +259,11 @@ test('while the phone menu is open the page underneath holds still', async ({ pa
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => Math.round(scrollY))).toBe(600);
 });
+
+test('links to the old site still land on the right page', async ({ page }) => {
+  await page.goto('/blog/2020/09/29/pdf-manipulation-with-rust-and-considerations');
+  await expect(page).toHaveURL(/\/writing\/pdf-manipulation-with-rust\/$/);
+  await expect(page.locator('h1')).toContainText('PDF');
+  await page.goto('/blog/2022/09/22/la-separazione-di-un-monolite/');
+  await expect(page).toHaveURL(/\/it\/scritti\/la-separazione-di-un-monolite\/$/);
+});
