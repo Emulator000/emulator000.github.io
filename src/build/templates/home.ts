@@ -50,9 +50,11 @@ function chapter(c: Chapter): SafeHtml {
 </section>`;
 }
 
-function shellData(content: Content, lang: Lang): string {
+/** What the screen's shell knows: projects, eras, and on the 404 that it is the 404. */
+export function shellData(content: Content, lang: Lang, lost = false): string {
   const data = {
     lang,
+    ...(lost ? { lost: true } : {}),
     projects: content.projects
       .filter((p) => p.status !== 'earlier' && p.url)
       .map((p) => ({ slug: p.slug, name: nameIn(p.name, lang), url: p.url })),
@@ -63,7 +65,7 @@ function shellData(content: Content, lang: Lang): string {
 
 function stage(chapters: Chapter[], say: Say, lang: Lang): SafeHtml {
   const first = chapters[0]?.era ?? '2026';
-  return html`<div class="stage" id="room" data-hint-typing="${say('room.typing')}" data-hint-playing="${say('room.playing')}">
+  return html`<div class="stage" id="room" data-hint-typing="${say('room.typing')}" data-hint-playing="${say('room.playing')}" data-label-full="${say('room.full')}" data-label-close="${say('room.close')}">
 <img class="still" src="/images/room/${first}.webp" srcset="/images/room/${first}-640.webp 640w, /images/room/${first}.webp 952w" sizes="(max-width: 1100px) 100vw, 50vw" alt="" width="952" height="1150" fetchpriority="high">
 <div class="stage-note"><ul class="hints"><li data-hint="look">${icon('orbit')}${say('room.look')}</li><li data-hint="type">${icon('keyboard')}${say('room.type')}</li><li class="hint-play" data-hint="play">${icon('piano')}${say('room.play')}</li></ul><p class="mode" aria-live="polite"></p><button class="mute" type="button" hidden aria-pressed="false" data-mute="${say('room.mute')}" data-unmute="${say('room.unmute')}">${icon('volume')}${icon('volume-off')}<span>${say('room.mute')}</span></button><button class="midi" type="button" hidden>${icon('piano')}<span>${say('room.midi')}</span></button></div>
 <nav class="rail" aria-label="${say('rail.label')}"><ol>${chapters.map((c, i) => html`<li><a href="#y${c.era}"${i === 0 ? raw(' aria-current="step"') : ''}>${c.era}</a></li>`)}</ol></nav>

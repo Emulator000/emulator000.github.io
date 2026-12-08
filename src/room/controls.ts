@@ -4,7 +4,8 @@ import type { Mounted } from './index.ts';
 import { type FocusMode, routeKey } from './focus.ts';
 import type { Part } from './layout.ts';
 import { drawShell } from './screen.ts';
-import { type Effect, type Shell, type ShellData, createShell } from './shell.ts';
+import { lostLines } from './paint.ts';
+import { type Effect, type Shell, type ShellData, createShell, homeOf } from './shell.ts';
 
 export interface SynthHooks {
   /** A synth key was clicked or a note key pressed. */
@@ -22,7 +23,9 @@ export function attachControls(mounted: Mounted, stage: HTMLElement, synth: Synt
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let mode: FocusMode = 'page';
-  let shell: Shell = createShell(data, room.era);
+  // On the 404 the shell opens with the error for this address, still on screen above the prompt.
+  const intro = data.lost ? lostLines(location.pathname) : [];
+  let shell: Shell = createShell(data, room.era, undefined, intro);
   let shellEra = room.era;
   let blink = 0;
 
@@ -36,7 +39,7 @@ export function attachControls(mounted: Mounted, stage: HTMLElement, synth: Synt
     const ctx = room.screenCanvas.getContext('2d');
     if (!ctx) return;
     if (shellEra !== room.era) {
-      shell = createShell(data, room.era);
+      shell = createShell(data, room.era, undefined, intro);
       shellEra = room.era;
     }
     drawShell(ctx, shell, room.era, blink % 2 === 0);
@@ -67,9 +70,13 @@ export function attachControls(mounted: Mounted, stage: HTMLElement, synth: Synt
     for (const effect of effects) {
       if (effect.kind === 'scroll') {
         setMode('page');
-        document
-          .querySelector(effect.to)
-          ?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        const target = document.querySelector(effect.to);
+        // Off the home page (the 404), the section is on the home page: go there.
+        if (target)
+          target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        else location.href = `${homeOf(data.lang)}${effect.to}`;
+      } else if (effect.kind === 'go') {
+        location.href = effect.url;
       } else if (effect.kind === 'theme') {
         applyTheme(effect.to, document.documentElement, document.querySelector('button.theme'));
       } else if (effect.kind === 'lang') {
@@ -106,6 +113,8 @@ export function attachControls(mounted: Mounted, stage: HTMLElement, synth: Synt
     const route = routeKey(mode, e);
     if (route === 'page') return;
     if (route === 'release') {
+      // Handled here: the same Escape does not also close a full-screen room.
+      e.preventDefault();
       setMode('page');
       return;
     }

@@ -242,3 +242,186 @@ test('on WebGPU the room comes up, and every texture it uploads is valid', async
   expect(warnings).toEqual([]);
   await browser.close();
 });
+
+test('the standing desk rises when its button is clicked: a glide, not a jump', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'pointer test on desktop');
+  await page.goto('/?debug');
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
+    .toBe(true);
+  await page.evaluate(() =>
+    document.getElementById('y2026')?.scrollIntoView({ block: 'start', behavior: 'instant' }),
+  );
+  await expect
+    .poll(() => page.evaluate(() => window.__roomDebug?.partPoint('desk-panel-display') ?? null), {
+      timeout: 20_000,
+    })
+    .not.toBeNull();
+  await page.waitForTimeout(500);
+  const button = (await page.evaluate(() => window.__roomDebug!.partPoint('desk-panel-display')))!;
+  await page.mouse.click(button.x, button.y);
+  await page.waitForTimeout(600);
+  const partway = await page.evaluate(() => window.__room!.deskLift);
+  expect(partway).toBeGreaterThan(0);
+  expect(partway).toBeLessThan(1);
+  await expect
+    .poll(() => page.evaluate(() => window.__room!.deskLift), { timeout: 10_000 })
+    .toBe(1);
+  // Clicked again where it now is, up with the desk, it brings the desk back down.
+  await page.waitForTimeout(300);
+  const raised = (await page.evaluate(() => window.__roomDebug!.partPoint('desk-panel-display')))!;
+  await page.mouse.click(raised.x, raised.y);
+  await expect
+    .poll(() => page.evaluate(() => window.__room!.deskLift), { timeout: 10_000 })
+    .toBe(0);
+});
+
+test('the room fills the window, faces the desk, and goes back on a second click', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the band’s button on desktop; phones have their own test');
+  await page.goto('/?debug');
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
+    .toBe(true);
+  const button = page.locator('.stage > .expand');
+  // While the intro panel covers the room there is nothing to fill the window with.
+  await expect(button).toBeHidden();
+  await page.evaluate(() =>
+    document.getElementById('y2026')?.scrollIntoView({ block: 'start', behavior: 'instant' }),
+  );
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).toHaveAttribute('aria-label', 'Close');
+  const viewport = page.viewportSize()!;
+  const box = (await page.locator('#room > canvas').boundingBox())!;
+  expect(box.width).toBeGreaterThan(viewport.width - 2);
+  expect(box.height).toBeGreaterThan(viewport.height - 2);
+  // Straight on: the screen sits in the middle of the window, and the page under it holds still.
+  await page.waitForTimeout(400);
+  const screen = (await page.evaluate(() => window.__roomDebug!.screenPoint()))!;
+  expect(Math.abs(screen.x - viewport.width / 2)).toBeLessThan(viewport.width * 0.08);
+  const before = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  // The same button brings it back.
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  expect((await page.locator('#room > canvas').boundingBox())!.width).toBeLessThan(
+    viewport.width * 0.75,
+  );
+  await expect(page.locator('html')).not.toHaveAttribute('data-room-full');
+});
+
+test('Escape closes the full-screen room, once the keyboard is back from the screen', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'needs a keyboard');
+  await page.goto('/?debug');
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
+    .toBe(true);
+  await page.evaluate(() =>
+    document.getElementById('y2026')?.scrollIntoView({ block: 'start', behavior: 'instant' }),
+  );
+  const button = page.locator('.stage > .expand');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  // Typing on the screen first: Escape gives the keyboard back, and only the next one closes.
+  await page.waitForTimeout(400);
+  const screen = (await page.evaluate(() => window.__roomDebug!.screenPoint()))!;
+  await page.mouse.click(screen.x, screen.y);
+  await expect(page.locator('.stage-note .mode')).toHaveText(/\S/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.stage-note .mode')).toHaveText('');
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('html')).not.toHaveAttribute('data-room-full');
+});
+
+test('on phones each chapter’s box opens its own room full screen', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout');
+  await page.goto('/?debug');
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
+    .toBe(true);
+  await page.evaluate(() =>
+    document.getElementById('y2017')?.scrollIntoView({ block: 'start', behavior: 'instant' }),
+  );
+  const button = page.locator('#y2017 .scene > .expand');
+  await button.click();
+  await expect(page.locator('#y2017 .scene')).toHaveAttribute('data-full', '');
+  await expect(page.locator('#y2017 .scene > canvas')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.__room!.era)).toBe('2017');
+  const viewport = page.viewportSize()!;
+  const box = (await page.locator('#y2017 .scene > canvas').boundingBox())!;
+  expect(box.height).toBeGreaterThan(viewport.height - 2);
+  await button.click();
+  await expect(page.locator('#y2017 .scene')).not.toHaveAttribute('data-full', '');
+});
+
+test('no full screen while the room is halfway between two eras', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the band’s button on desktop');
+  await page.goto('/?debug');
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
+    .toBe(true);
+  await page.evaluate(() =>
+    document.getElementById('y2026')?.scrollIntoView({ block: 'start', behavior: 'instant' }),
+  );
+  const button = page.locator('.stage > .expand');
+  await expect(button).toBeVisible();
+  // Right on the line between the first two chapters: half one desk, half the other.
+  await page.evaluate(() => window.__roomDebug!.at(1));
+  await expect(button).toBeHidden();
+  await page.evaluate(() => window.__roomDebug!.at(1.5));
+  await expect(button).toBeVisible();
+});
+
+test('a refresh partway down brings the room back at the era of that chapter', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the band follows the reading position on desktop');
+  await page.goto('/?debug');
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
+    .toBe(true);
+  await page.evaluate(() =>
+    document.getElementById('y2010')?.scrollIntoView({ block: 'start', behavior: 'instant' }),
+  );
+  await expect.poll(() => page.evaluate(() => window.__room!.era)).toBe('2010');
+  const at = await page.evaluate(() => scrollY);
+  await page.reload();
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
+    .toBe(true);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - at)).toBeLessThan(40);
+  // No scrolling after the reload: the room has to find its era by itself.
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => window.__room!.era)).toBe('2010');
+});
+
+test('on the 404 the screen’s terminal answers: cd takes the visitor somewhere real', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'typing needs a physical keyboard');
+  await page.goto('/no/such/page?debug');
+  await expect
+    .poll(() => page.evaluate(() => window.__room?.ready ?? false), { timeout: 20_000 })
+    .toBe(true);
+  await page.waitForTimeout(400);
+  const point = (await page.evaluate(() => window.__roomDebug!.screenPoint()))!;
+  await page.mouse.click(point.x, point.y);
+  await page.keyboard.type('cd writing');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/writing\/$/);
+});

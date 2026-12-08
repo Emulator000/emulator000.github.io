@@ -62,6 +62,34 @@ try {
     console.log(`still ${era}`);
   }
 
+  // The 404's desk straight on, its screen showing the error, for browsers that cannot run the
+  // room. The band is 62svh tall: a 1016-pixel window gives it its 1600 by 630.
+  await page.setViewportSize({ width: 1600, height: 1016 });
+  await page.goto(`${BASE}/404?still=2026`);
+  await page.waitForFunction(() => window.__room?.ready === true, null, { timeout: 60_000 });
+  await page.addStyleTag({ content: '.site-header, .nav { visibility: hidden !important; }' });
+  await page.waitForTimeout(1200);
+  const lostPng = join(ROOM, '404.png');
+  await page.locator('#room > canvas').screenshot({ path: lostPng });
+  toWebp(lostPng, join(ROOM, '404.webp'));
+  execFileSync('ffmpeg', [
+    '-v',
+    'error',
+    '-y',
+    '-i',
+    lostPng,
+    '-vf',
+    'scale=640:-2',
+    '-c:v',
+    'libwebp',
+    '-quality',
+    '78',
+    join(ROOM, '404-640.webp'),
+  ]);
+  await rm(lostPng);
+  console.log('still 404');
+  await page.setViewportSize({ width: 2000, height: 1150 });
+
   // Social cards: the room today, the name set in Besley.
   const still = (await readFile(join(ROOM, '2026.webp'))).toString('base64');
   for (const [lang, line] of [

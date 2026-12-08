@@ -106,9 +106,27 @@ describe('pages', async () => {
       const start = home.indexOf(`<section class="chapter" id="y${era}"`);
       const chapter = home.slice(start, home.indexOf('</section>', start));
       expect(chapter, era).toContain(
-        `<div class="scene"><img src="/images/room/${era}-640.webp" srcset="/images/room/${era}-640.webp 640w, /images/room/${era}.webp 968w" sizes="100vw" width="968" height="1150" alt="" loading="lazy" decoding="async"></div>`,
+        `<div class="scene"><img src="/images/room/${era}-640.webp" srcset="/images/room/${era}-640.webp 640w, /images/room/${era}.webp 968w" sizes="100vw" width="968" height="1150" alt="" loading="lazy" decoding="async">`,
       );
     }
+  });
+
+  test('the full-screen button is the room’s own: the page carries only its words', () => {
+    // It works only where the room runs, so the room's script makes it; nothing of it loads first.
+    expect(home).not.toContain('class="expand"');
+    expect(home).toContain('data-label-full="Full screen" data-label-close="Close"');
+    expect(render('/it/')).toContain('data-label-full="Schermo intero" data-label-close="Chiudi"');
+    expect(render('/404.html')).toContain('data-label-full="Full screen" data-label-close="Close"');
+  });
+
+  test('the 404 page shows today’s desk from the front, its screen showing the error', () => {
+    const lost = render('/404.html');
+    expect(lost).toMatch(/<div class="stage" id="room" data-screen="404"[ >]/);
+    // Its layout is its own: carried in the page, not in the stylesheet every page loads.
+    expect(lost).toMatch(/<style>\.lost\{[^<]*\.lost \.stage\{[^<]*<\/style>/);
+    expect(home).not.toContain('class="lost"');
+    expect(lost).toContain('<img class="still" src="/images/room/404.webp"');
+    expect(lost).toContain('<h1>Nothing here</h1>');
   });
 
   test('every chapter opens with its own icon, above the date line', () => {

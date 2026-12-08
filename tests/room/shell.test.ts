@@ -85,3 +85,21 @@ describe('shell', () => {
     }
   });
 });
+
+describe('the shell on the 404', () => {
+  test('cd goes to a page, in the visitor’s language', () => {
+    expect(createShell(DATA, '2026').run('cd /').effects).toEqual([{ kind: 'go', url: '/' }]);
+    expect(createShell(DATA, '2026').run('cd writing').effects).toEqual([
+      { kind: 'go', url: '/writing/' },
+    ]);
+    expect(createShell({ ...DATA, lang: 'it' }, '2026').run('cd projects').effects).toEqual([
+      { kind: 'go', url: '/it/progetti/' },
+    ]);
+    expect(createShell(DATA, '2026').run('home').effects).toEqual([{ kind: 'go', url: '/' }]);
+  });
+
+  test('it opens with the error still on screen above the prompt', () => {
+    const shell = createShell(DATA, '2026', () => new Date(), ['error[E0404]: page not found']);
+    expect(shell.lines[0]).toBe('error[E0404]: page not found');
+  });
+});

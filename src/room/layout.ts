@@ -4,7 +4,16 @@ import { eraSpec } from './eras.ts';
 export type Vec3 = [number, number, number];
 
 export type PartRole =
-  'screen' | 'screen-side' | 'synth' | 'synth-key' | 'keyboard' | 'key' | 'lamp' | 'window' | 'rgb';
+  | 'screen'
+  | 'screen-side'
+  | 'synth'
+  | 'synth-key'
+  | 'keyboard'
+  | 'key'
+  | 'lamp'
+  | 'window'
+  | 'rgb'
+  | 'desk-button';
 
 /** One box of the room. Metres, y up, the back wall at z = 0 and the left wall at x = 0. */
 export interface Part {
@@ -36,6 +45,17 @@ export const CAMERA = {
   yaw: 0.58,
   pitch: 0.4,
   distance: 5.1,
+} as const;
+
+/** Straight in front of the desk, a little above it: the 404 page's view of today's room. */
+export const FRONT_VIEW = {
+  target: [1.9, DESK_TOP + 0.36, 0.35] as Vec3,
+  yaw: 0,
+  pitch: 0.14,
+  distance: 3,
+  // The back wall is 4 m wide: on a wide frame the camera comes closer so only wall shows.
+  // ...and on a tall one it steps back until the desk, 1.1 m either side, fits.
+  fit: { halfWidth: 2, wallZ: 0, subject: 1.1 },
 } as const;
 
 /** The camera's position at rest. */
@@ -105,8 +125,11 @@ function desk(standing: boolean): Part[] {
       box(`desk-foot-${i}`, [x, 0.015, 0.5], [0.035, 0.015, 0.34], '#141518'),
     ]),
     box('desk-beam', [1.85, DESK_TOP - 0.05, 0.5], [0.72, 0.02, 0.02], '#141518'),
-    box('desk-panel', [2.45, DESK_TOP - 0.042, 0.86], [0.055, 0.012, 0.02], '#2b2d33'),
+    box('desk-panel', [2.45, DESK_TOP - 0.042, 0.86], [0.055, 0.012, 0.02], '#2b2d33', {
+      role: 'desk-button',
+    }),
     box('desk-panel-display', [2.45, DESK_TOP - 0.042, 0.881], [0.022, 0.006, 0.0015], '#4aa3ff', {
+      role: 'desk-button',
       emissive: 1,
     }),
   ];

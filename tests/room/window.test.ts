@@ -73,3 +73,33 @@ describe('the screens', () => {
     expect(new Set(xs.map((x) => Math.round(x / 100))).size).toBeGreaterThan(6);
   });
 });
+
+describe('the 404 screen', () => {
+  test('reads like a Rust compiler error about the missing page', async () => {
+    const { lostLines } = await import('../../src/room/paint.ts');
+    const lines = lostLines('/blog/old-post');
+    expect(lines[0]).toBe('error[E0404]: page not found');
+    expect(lines).toContain('  --> /blog/old-post');
+    expect(lines.some((l) => l.includes('= help:'))).toBe(true);
+  });
+
+  test('a long address is cut short instead of running off the screen', async () => {
+    const { lostLines } = await import('../../src/room/paint.ts');
+    const arrow = lostLines(`/${'x'.repeat(200)}`).find((l) => l.startsWith('  -->'))!;
+    expect(arrow.length).toBeLessThanOrEqual(60);
+    expect(arrow.endsWith('…')).toBe(true);
+  });
+});
+
+describe('the PC’s fans', () => {
+  test('three rings stacked down the glass, none touching the next', async () => {
+    const { fanLayout } = await import('../../src/room/paint.ts');
+    const fans = fanLayout(192, 420);
+    expect(fans).toHaveLength(3);
+    for (let i = 1; i < fans.length; i++) {
+      const [a, b] = [fans[i - 1]!, fans[i]!];
+      expect(b.y - a.y, `fans ${i} and ${i + 1}`).toBeGreaterThan(a.r + b.r + a.line);
+    }
+    for (const f of fans) expect(f.r + f.line / 2).toBeLessThan(192 / 2);
+  });
+});

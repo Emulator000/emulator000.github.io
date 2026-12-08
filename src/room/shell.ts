@@ -6,10 +6,13 @@ export type Effect =
   | { kind: 'lang'; to: Lang }
   | { kind: 'open'; url: string }
   | { kind: 'play' }
-  | { kind: 'clear' };
+  | { kind: 'clear' }
+  | { kind: 'go'; url: string };
 
 export interface ShellData {
   lang: Lang;
+  /** On the 404 page: the shell opens with the error, and commands lead to the home page. */
+  lost?: boolean;
   projects: { slug: string; name: string; url: string }[];
   eras: EraId[];
 }
@@ -37,11 +40,25 @@ export const COMMANDS = [
   'date',
   'uptime',
   'clear',
+  'cd',
 ] as const;
+
+/** Where `cd` and `home` lead, in each language. */
+const PAGES = {
+  en: { home: '/', projects: '/projects/', writing: '/writing/' },
+  it: { home: '/it/', projects: '/it/progetti/', writing: '/it/scritti/' },
+} as const;
+
+/** The home page for a language, where a section the page lacks can be found. */
+export function homeOf(lang: Lang): string {
+  return PAGES[lang].home;
+}
 
 const TEXT = {
   en: {
+    noPage: 'no such page',
     help: [
+      'cd /, cd writing  go to a page',
       'help              this list',
       'whoami            who is at this desk',
       'story <year>      go to that year',
@@ -67,7 +84,9 @@ const TEXT = {
     me: ['That’s me.'],
   },
   it: {
+    noPage: 'pagina inesistente',
     help: [
+      'cd /, cd scritti  vai a una pagina',
       'help              questa lista',
       'whoami            chi c’è a questa scrivania',
       'story <anno>      vai a quell’anno',
@@ -122,9 +141,10 @@ export function createShell(
   data: ShellData,
   era: EraId,
   now: () => Date = () => new Date(),
+  intro: readonly string[] = [],
 ): Shell {
   const t = TEXT[data.lang];
-  const lines: string[] = [];
+  const lines: string[] = [...intro];
   let input = '';
   const prompt = PROMPTS[era];
 
@@ -192,6 +212,22 @@ export function createShell(
       case 'clear':
         effects = [{ kind: 'clear' }];
         break;
+      case 'home':
+      case 'cd': {
+        const pages = PAGES[data.lang];
+        const where = squash(command === 'home' ? '' : arg);
+        const url =
+          where === '' || where === '~'
+            ? pages.home
+            : where === 'projects' || where === 'progetti'
+              ? pages.projects
+              : where === 'writing' || where === 'scritti'
+                ? pages.writing
+                : null;
+        if (url) effects = [{ kind: 'go', url }];
+        else output = [`cd: ${arg}: ${t.noPage}`];
+        break;
+      }
       case 'sudo':
         output = [...t.sudo];
         break;

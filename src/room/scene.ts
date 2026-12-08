@@ -26,6 +26,8 @@ import {
 import { SCREEN_LOOK, neonColor, paintCode, paintRgb, paintWindow } from './paint.ts';
 import { easeLamp, lampLight, sceneDaylight, screenGlow } from './lamp.ts';
 import { ROOM_QUALITY, ROOM_RENDERER } from './quality.ts';
+import { boxAround, fitDistance, groupOf, mayHide, segmentHitsBox } from './view.ts';
+import { liftHeight, stepLift, whenLifted } from './desk.ts';
 
 type Renderer = Awaited<ReturnType<typeof createRenderer>>['renderer'];
 type Mesh = ReturnType<Renderer['createMesh']>;
@@ -63,6 +65,12 @@ export interface RoomHandle {
   readonly era: EraId;
   /** The lamp, 0 off to 1 on, as it fades. */
   readonly lamp: number;
+  /** The standing desk's motor, 0 down to 1 up, as it moves. */
+  readonly deskLift: number;
+  /** Rests the camera on another view (full screen looks straight on); null for its own again. */
+  setView(view: View | null): void;
+  /** Stops halfway between two eras: the room settles on the nearer one, whole. */
+  settle(): EraId;
   /** Where the camera is this frame, and what it looks at: where the room is heard from. */
   readonly eye: [number, number, number];
   readonly lookAt: [number, number, number];
@@ -76,6 +84,10 @@ export interface RoomHandle {
 }
 
 export interface RoomOptions {
+  /** Where the camera rests, instead of the story's three-quarter view (the 404 looks straight on). */
+  view?: View;
+  /** Whether an era's screen is repainted over time. Every era's but today's, unless told. */
+  screenMoves?(era: EraId): boolean;
   /** Paints what an era's screen shows at time `t` (seconds), when nobody is typing on it. */
   paintScreen?(ctx: CanvasRenderingContext2D, era: EraId, t: number): void;
   /** Called when a part is clicked or tapped. */
@@ -86,6 +98,8 @@ export interface RoomOptions {
   still?: EraId;
   /** Lets the room switch the page theme from the lamp. */
   onLamp?(): void;
+  /** Called when the room starts or stops being between two eras. */
+  onBlend?(blending: boolean): void;
 }
 
 const hexToRgb = (hex: string): Vec3 => [
@@ -182,6 +196,8 @@ const DARK_2026 = {
 };
 
 const STATIC_IDS = /^(floor|wall-|rug|window-frame|chair-|shelf)/;
+/** The chair is the same in every era but drawn on its own, so it can step aside for the camera. */
+const CHAIR_IDS = /^chair-/;
 
 interface Drawn {
   part: Part;
@@ -193,10 +209,23 @@ interface Drawn {
   pressed: number;
   /** Where the part's shadow is cast from this frame: the same place, and size, it is drawn at. */
   shadow: SceneNode;
+  /** 0 shown, 1 shrunk away: it stands between the camera and the screen. */
+  hide: number;
+  /** The foot of the object it belongs to, which the whole object shrinks toward when hiding. */
+  pivot: Vec3;
+  /** The object it belongs to: the lamp's pole hides with its shade. */
+  group: string;
+  /** What it does when the standing desk rises. */
+  lift: 'rise' | 'stretch' | null;
 }
+
+/** The object a part belongs to: the first word of its id, and the side for pairs. */
 
 interface EraMeshes {
   parts: Drawn[];
+  /** The objects that may step aside for the camera, by their box. */
+  /** Each object's box, and whether it stands on a desk that rises. */
+  groups: Map<string, { center: Vec3; half: Vec3; lifted: boolean }>;
   screen: { mesh: Mesh; node: SceneNode; part: Part; pick: number };
   window: { mesh: Mesh; node: SceneNode; part: Part };
   /** The gaming PC's lit glass, in the eras that have it. */
@@ -343,6 +372,15 @@ function faceMaterial(texture: Texture, part: Part, glow = 1) {
   };
 }
 
+/** Where the camera rests. With `fit`, its distance follows the frame so only wall shows across. */
+export interface View {
+  readonly target: readonly [number, number, number];
+  readonly yaw: number;
+  readonly pitch: number;
+  readonly distance: number;
+  readonly fit?: { readonly halfWidth: number; readonly wallZ: number; readonly subject: number };
+}
+
 export async function createRoom(
   canvas: HTMLCanvasElement,
   options: RoomOptions,
@@ -359,17 +397,98 @@ export async function createRoom(
 
   // Everything that never changes between eras is one mesh, drawn once.
   const staticBuilder = new MeshBuilder();
-  for (const part of roomParts('2005').filter((p) => STATIC_IDS.test(p.id))) {
+  for (const part of roomParts('2005').filter(
+    (p) => STATIC_IDS.test(p.id) && !CHAIR_IDS.test(p.id),
+  )) {
     staticBuilder.addBox(part.center, part.half, color(part.color), part.emissive ?? 0);
   }
   const staticMesh = renderer.createMesh(staticBuilder.build());
   // The furniture among them casts shadows too: the desk top is what keeps the keyboard's
   // shadow on the desk instead of on the floor under it.
   const furnitureBuilder = new MeshBuilder();
-  for (const part of roomParts('2005').filter((p) => STATIC_IDS.test(p.id) && castsShadow(p))) {
+  for (const part of roomParts('2005').filter(
+    (p) => STATIC_IDS.test(p.id) && !CHAIR_IDS.test(p.id) && castsShadow(p),
+  )) {
     furnitureBuilder.addBox(part.center, part.half, color(part.color), 0);
   }
   const furnitureMesh = renderer.createMesh(furnitureBuilder.build());
+  /**
+   * Things that step aside for the camera, each one mesh: the chair when it stands in front of
+   * the screen, and the room's right wall whenever the camera is outside it (a cutaway, as in
+   * the story's view); inside the room, in the front view and full screen, the wall closes it.
+   */
+  interface Movable {
+    mesh: Mesh;
+    box: { center: Vec3; half: Vec3 };
+    node: SceneNode;
+    hide: number;
+    shadow: boolean;
+    /** Whether it hides for the camera at `eye`; without one, when it is in front of the screen. */
+    hidesFor?: (eye: Vec3) => boolean;
+  }
+  const movable = (
+    parts: readonly Part[],
+    shadow: boolean,
+    hidesFor?: (eye: Vec3) => boolean,
+  ): Movable => {
+    const builder = new MeshBuilder();
+    for (const part of parts)
+      builder.addBox(part.center, part.half, color(part.color), part.emissive ?? 0);
+    const node = new SceneNode();
+    node.updateWorld();
+    return {
+      mesh: renderer.createMesh(builder.build()),
+      box: boxAround(parts),
+      node,
+      hide: 0,
+      shadow,
+      ...(hidesFor ? { hidesFor } : {}),
+    };
+  };
+  const movables: Movable[] = [
+    movable(
+      roomParts('2005').filter((p) => CHAIR_IDS.test(p.id)),
+      true,
+    ),
+    movable(
+      [{ id: 'wall-right', center: [4.05, 1.4, 1.6], half: [0.05, 1.4, 1.6], color: '#c4bdb2' }],
+      false,
+      (eye) => eye[0] > 3.95,
+    ),
+  ];
+  /** The first frame places everything at once: nothing is seen shrinking at load. */
+  let firstLook = true;
+  /** The standing desk: its motor's progress, where it is going, and its height above sitting. */
+  let deskProgress = 0;
+  let deskGoal: 0 | 1 = 0;
+  let deskHeight = 0;
+  /** The height each era's click targets were last moved to: each era has its own desk. */
+  const placedHeight = new Map<EraId, number>();
+  /** Moves the desk one frame, and with it the screen and what can be clicked on it. */
+  function raiseDesk(era: EraId, dt: number): void {
+    deskProgress = stepLift(deskProgress, deskGoal, dt);
+    deskHeight = liftHeight(deskProgress);
+    if (placedHeight.get(era) === deskHeight) return;
+    placedHeight.set(era, deskHeight);
+    const meshes = build(era);
+    for (const d of meshes.parts) {
+      if (d.lift !== 'rise' || d.pick === null) continue;
+      d.node.setPosition(d.part.center[0], d.part.center[1] + deskHeight, d.part.center[2]);
+      d.node.updateWorld();
+      // The engine keeps its own copy of where a click target is: tell it the part has moved.
+      renderer.updatePickable(d.pick, d.node.worldMatrix);
+    }
+    const screen = meshes.screen;
+    if (whenLifted(screen.part, roomParts(era)) === 'rise') {
+      screen.node.setPosition(
+        screen.part.center[0],
+        screen.part.center[1] + deskHeight,
+        screen.part.center[2],
+      );
+      screen.node.updateWorld();
+      renderer.updatePickable(screen.pick, screen.node.worldMatrix);
+    }
+  }
   const identity = new SceneNode();
   identity.updateWorld();
 
@@ -398,7 +517,8 @@ export async function createRoom(
     let screen: EraMeshes['screen'] | null = null;
     let windowPart: EraMeshes['window'] | null = null;
     let rgb: EraMeshes['rgb'];
-    for (const part of roomParts(era)) {
+    const eraParts = roomParts(era);
+    for (const part of eraParts) {
       if (STATIC_IDS.test(part.id)) continue;
       const node = new SceneNode();
       node.setPosition(...part.center);
@@ -423,18 +543,49 @@ export async function createRoom(
         part.role === 'lamp' ||
         part.role === 'keyboard' ||
         part.role === 'key' ||
-        part.role === 'screen-side'
+        part.role === 'screen-side' ||
+        part.role === 'desk-button'
       ) {
         pick = renderer.registerPickable(data, node.worldMatrix);
         pickables.set(pick, part);
       }
       const offMesh =
         part.role === 'lamp' ? partMesh(renderer, { ...part, emissive: 0 }).mesh : undefined;
-      parts.push({ part, mesh, offMesh, node, pick, pressed: 0, shadow: new SceneNode() });
+      parts.push({
+        part,
+        mesh,
+        offMesh,
+        node,
+        pick,
+        pressed: 0,
+        shadow: new SceneNode(),
+        hide: 0,
+        pivot: [part.center[0], part.center[1] - part.half[1], part.center[2]],
+        group: groupOf(part.id),
+        lift: whenLifted(part, eraParts),
+      });
     }
     // The synth's body is static, but its keys are not: they are in `parts` above.
     if (!screen || !windowPart) throw new Error(`era ${era} has no screen or window`);
-    const meshes: EraMeshes = { parts, screen, window: windowPart, ...(rgb ? { rgb } : {}) };
+    // Each object hides as one, shrinking toward its own foot.
+    const members = new Map<string, Part[]>();
+    for (const d of parts) members.set(d.group, [...(members.get(d.group) ?? []), d.part]);
+    const groups = new Map<string, { center: Vec3; half: Vec3; lifted: boolean }>();
+    for (const [group, list] of members) {
+      const box = boxAround(list);
+      const lifted = parts.some((d) => d.group === group && d.lift === 'rise');
+      if (mayHide(group)) groups.set(group, { ...box, lifted });
+      for (const d of parts)
+        if (d.group === group)
+          d.pivot = [box.center[0], box.center[1] - box.half[1], box.center[2]];
+    }
+    const meshes: EraMeshes = {
+      parts,
+      screen,
+      window: windowPart,
+      groups,
+      ...(rgb ? { rgb } : {}),
+    };
     eras.set(era, meshes);
     if (!windowTextures.has(era)) {
       const spec = eraSpec(era);
@@ -486,11 +637,12 @@ export async function createRoom(
 
   const camera = new Camera();
   camera.fovYDeg = 30;
-  const target: Vec3 = [CAMERA.target[0], CAMERA.target[1], CAMERA.target[2]];
+  let resting: View = options.view ?? CAMERA;
+  const target: Vec3 = [resting.target[0], resting.target[1], resting.target[2]];
   const rest: { yaw: number; pitch: number; distance: number } = {
-    yaw: CAMERA.yaw,
-    pitch: CAMERA.pitch,
-    distance: CAMERA.distance,
+    yaw: resting.yaw,
+    pitch: resting.pitch,
+    distance: resting.distance,
   };
   const view = { ...rest };
   let dragging = false;
@@ -564,21 +716,81 @@ export async function createRoom(
    */
   function place(d: Drawn, other: EraId | null, grow: number, node: SceneNode): boolean {
     const shared = other ? keys(other).has(partKey(d.part)) : true;
-    const scale = shared ? 1 : grow;
+    const eraScale = shared ? 1 : grow;
+    const keep = 1 - d.hide;
+    const scale = eraScale * keep;
     if (scale <= 0.001) return false;
     const press = d.pressed > 0 ? -0.004 : 0;
-    node.setPosition(
+    // An era's own parts grow from their own foot; an object in the camera's way shrinks as one,
+    // toward the foot of the whole object. A raised desk carries what stands on it, and its legs
+    // stretch from the floor.
+    const rise = d.lift === 'rise' ? deskHeight : d.lift === 'stretch' ? deskHeight / 2 : 0;
+    const at: Vec3 = [
       d.part.center[0],
-      d.part.center[1] + press - (1 - scale) * d.part.half[1],
+      d.part.center[1] + press - (1 - eraScale) * d.part.half[1] + rise,
       d.part.center[2],
+    ];
+    // The foot it shrinks toward is on the desk, wherever the desk now is.
+    const pivotY = d.pivot[1] + (d.lift === 'rise' ? deskHeight : 0);
+    node.setPosition(
+      d.pivot[0] + (at[0] - d.pivot[0]) * keep,
+      pivotY + (at[1] - pivotY) * keep,
+      d.pivot[2] + (at[2] - d.pivot[2]) * keep,
     );
-    node.setScale(scale, scale, scale);
+    const stretch = d.lift === 'stretch' ? (d.part.half[1] + deskHeight / 2) / d.part.half[1] : 1;
+    node.setScale(scale, scale * stretch, scale);
     node.updateWorld();
     return true;
   }
 
+  /** The points of the screen the camera has to see: its middle and both ends of a wide one. */
+  const screenSamples = (era: EraId): Vec3[] => {
+    const screen = build(era).screen.part;
+    const z = screen.center[2] + screen.half[2];
+    const y = screen.center[1] + (whenLifted(screen, roomParts(era)) === 'rise' ? deskHeight : 0);
+    return [-0.8, 0, 0.8].map((f): Vec3 => [screen.center[0] + f * screen.half[0], y, z]);
+  };
+
+  /**
+   * Whatever stands between the camera and the screen shrinks away, and comes back once it no
+   * longer does: the chair when looking straight on, a mic or a lamp while turning the view.
+   */
+  function hideOccluders(era: EraId, dt: number): void {
+    const eye: Vec3 = [camera.position[0], camera.position[1], camera.position[2]];
+    const samples = screenSamples(era);
+    const blocks = (box: { center: Vec3; half: Vec3 }) =>
+      samples.some((p) => segmentHitsBox(eye, p, box.center, box.half));
+    const step = 1 - Math.exp(-dt * 8);
+    const ease = (now: number, goal: number) => (firstLook ? goal : now + (goal - now) * step);
+    for (const m of movables) {
+      m.hide = ease(m.hide, (m.hidesFor ? m.hidesFor(eye) : blocks(m.box)) ? 1 : 0);
+      const keep = Math.max(0.0001, 1 - m.hide);
+      const foot: Vec3 = [m.box.center[0], m.box.center[1] - m.box.half[1], m.box.center[2]];
+      m.node.setPosition(foot[0] * (1 - keep), foot[1] * (1 - keep), foot[2] * (1 - keep));
+      m.node.setScale(keep, keep, keep);
+      m.node.updateWorld();
+    }
+    const meshes = build(era);
+    const goals = new Map<string, number>();
+    for (const [group, box] of meshes.groups) {
+      const center: Vec3 = [
+        box.center[0],
+        box.center[1] + (box.lifted ? deskHeight : 0),
+        box.center[2],
+      ];
+      goals.set(group, blocks({ center, half: box.half }) ? 1 : 0);
+    }
+    for (const d of meshes.parts) {
+      const goal = goals.get(d.group) ?? 0;
+      d.hide = ease(d.hide, goal);
+      if (d.hide < 0.001) d.hide = 0;
+    }
+    firstLook = false;
+  }
+
   const casters: ShadowCasters = (sink) => {
     sink.mesh(furnitureMesh, identity.worldMatrix);
+    for (const m of movables) if (m.shadow && m.hide < 0.999) sink.mesh(m.mesh, m.node.worldMatrix);
     const { from, to, k } = blendAt(position);
     const { shrink, grow } = blendScales(k);
     const eras: [EraId, EraId | null, number][] =
@@ -606,9 +818,14 @@ export async function createRoom(
     return era === '2026' && theme === 'dark' ? DARK_2026 : LIGHT[era];
   }
 
+  let blending = false;
   function render(_alpha: number, frameDt: number): void {
     time += frameDt;
     const { from, to, k } = blendAt(position);
+    if ((from !== to) !== blending) {
+      blending = from !== to;
+      options.onBlend?.(blending);
+    }
     const a = lightFor(from);
     const b = lightFor(to);
     const bg = mix(color(a.bg), color(b.bg), k);
@@ -634,6 +851,10 @@ export async function createRoom(
     if (shade) {
       lamps[0]!.x = shade.center[0];
       lamps[0]!.z = shade.center[2];
+      lamps[0]!.y =
+        DESK_TOP +
+        0.4 +
+        (whenLifted(shade, roomParts(k < 0.5 ? from : to)) === 'rise' ? deskHeight : 0);
     }
     lamps[0]!.r = 1.5 * lampPower;
     lamps[0]!.g = 0.92 * lampPower;
@@ -674,11 +895,25 @@ export async function createRoom(
       view.yaw += (rest.yaw - view.yaw) * ease;
       view.pitch += (rest.pitch - view.pitch) * ease;
     }
+    // Straight on, the camera stands as far back as the frame allows while seeing only wall.
+    if (resting.fit) {
+      const aspect = renderer.cssHeight > 0 ? renderer.cssWidth / renderer.cssHeight : 1;
+      rest.distance = view.distance = fitDistance({
+        aspect,
+        fovYDeg: camera.fovYDeg,
+        halfWidth: resting.fit.halfWidth,
+        depthToWall: target[2] - resting.fit.wallZ,
+        subject: resting.fit.subject,
+        distance: resting.distance,
+      });
+    }
     camera.position[0] = target[0] + Math.sin(view.yaw) * Math.cos(view.pitch) * view.distance;
     camera.position[1] = target[1] + Math.sin(view.pitch) * view.distance;
     camera.position[2] = target[2] + Math.cos(view.yaw) * Math.cos(view.pitch) * view.distance;
     camera.lookAt(...target);
     camera.updateMatrices(renderer.cssHeight > 0 ? renderer.cssWidth / renderer.cssHeight : 1);
+    raiseDesk(k < 0.5 ? from : to, frameDt);
+    hideOccluders(k < 0.5 ? from : to, frameDt);
 
     env.shadowDepthSpan = computeLightMatrix(
       env.directionalDir,
@@ -696,6 +931,7 @@ export async function createRoom(
     renderer.beginFrame(bg);
     renderer.bindMeshPass(camera, env);
     renderer.drawMesh(staticMesh, identity.worldMatrix);
+    for (const m of movables) if (m.hide < 0.999) renderer.drawMesh(m.mesh, m.node.worldMatrix);
     const showing = k < 0.5 ? from : to;
     setPickEra(showing);
     if (from === to || k === 0) {
@@ -707,7 +943,11 @@ export async function createRoom(
     }
     const meshes = build(showing);
     if (screenEra !== showing) paintDefaultScreen(showing);
-    else if (!screenOwned && showing !== '2026' && time - screenPainted > 1 / 12) {
+    else if (
+      !screenOwned &&
+      (options.screenMoves?.(showing) ?? showing !== '2026') &&
+      time - screenPainted > 1 / 12
+    ) {
       screenPainted = time;
       paintDefaultScreen(showing);
     }
@@ -790,6 +1030,7 @@ export async function createRoom(
         lampOn = 1 - lampOn;
         options.onLamp?.();
       }
+      if (part.role === 'desk-button') deskGoal = deskGoal === 1 ? 0 : 1;
       options.onPick(part);
     }
   });
@@ -835,6 +1076,26 @@ export async function createRoom(
     },
     get lamp() {
       return lampLevel;
+    },
+    get deskLift() {
+      return deskProgress;
+    },
+    settle() {
+      const { from, to, k } = blendAt(position);
+      const era = k < 0.5 ? from : to;
+      position = READING_ORDER.indexOf(era) + 0.5;
+      return era;
+    },
+    setView(next) {
+      resting = next ?? options.view ?? CAMERA;
+      target[0] = resting.target[0];
+      target[1] = resting.target[1];
+      target[2] = resting.target[2];
+      rest.yaw = view.yaw = resting.yaw;
+      rest.pitch = view.pitch = resting.pitch;
+      rest.distance = view.distance = resting.distance;
+      // Whatever now stands in the way, or no longer does, is placed at once.
+      firstLook = true;
     },
     get eye(): [number, number, number] {
       return [camera.position[0], camera.position[1], camera.position[2]];

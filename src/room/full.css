@@ -1,0 +1,58 @@
+/* Loaded with the room: the full-screen switch exists only where the room runs. */
+/* The room's full-screen switch, and the room filling the page. */
+.expand {
+  position: absolute;
+  z-index: 4;
+  top: var(--s-4);
+  right: var(--s-4);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--story-ink) 25%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--story-bg) 70%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--story-ink);
+  cursor: pointer;
+}
+.expand .icon {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.expand[aria-pressed='true'] .icon-expand,
+.expand:not([aria-pressed='true']) .icon-shrink {
+  display: none;
+}
+html:not(.room) .expand {
+  display: none;
+}
+/* No full screen for a room half one era, half the next, nor while the intro panel covers it. */
+.stage[data-blending] > .expand,
+.story:not([data-intro-done]) .stage > .expand {
+  visibility: hidden;
+}
+/* On the home page's band, clear of the menu that floats over it. */
+.home-page .stage > .expand {
+  top: 5rem;
+}
+[data-full] {
+  position: fixed !important;
+  z-index: 60 !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  aspect-ratio: auto !important;
+  background: var(--story-bg);
+}
+[data-full] > .expand {
+  top: var(--s-4) !important;
+}
+.stage[data-full] :is(.intro-art, .intro-line, .intro-veil, .bigyear, .rail) {
+  display: none;
+}
+html[data-room-full] {
+  overflow: hidden;
+}

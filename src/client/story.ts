@@ -71,5 +71,8 @@ export function initStory(doc: Document): void {
   };
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
+  // The room loads later than the page: once it listens it asks where the reader is, at once.
+  // After a refresh the browser has put the page back where it was before the room was there.
+  addEventListener('story:ask', update);
   update();
 }

@@ -3,18 +3,26 @@ import { currentTheme } from '../client/theme.ts';
 import type { EraId } from '../content/types.ts';
 import { ERAS, READING_ORDER } from './eras.ts';
 import { bestHost } from './host.ts';
-import { SCREEN_LOOK, paintCode, paintDaw } from './paint.ts';
-import { type Part, roomParts } from './layout.ts';
+import { liftHeight, whenLifted } from './desk.ts';
+import { SCREEN_LOOK, paintCode, paintDaw, paintLost } from './paint.ts';
+import { FRONT_VIEW, type Part, roomParts } from './layout.ts';
 import { initHints, learn } from './hints.ts';
 import { type RoomHandle, createRoom } from './scene.ts';
 
 declare global {
   interface Window {
-    __room?: { backend: string; ready: boolean; readonly lamp: number };
+    __room?: {
+      backend: string;
+      ready: boolean;
+      readonly lamp: number;
+      readonly deskLift: number;
+      readonly era: string;
+    };
     __roomDebug?: {
       screenPoint(): { x: number; y: number } | null;
       partPoint(id: string): { x: number; y: number } | null;
       pick(x: number, y: number): string | null;
+      at(position: number): void;
     };
   }
 }
@@ -42,13 +50,21 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
     numen: loadImage('/images/room/numen-wide.webp'),
     crystalsoft: loadImage('/images/crystalsoft-2006.png'),
   };
+  // The 404 page shows today's desk straight on, its screen showing the error for this address.
+  const lost = stage.dataset.screen === '404';
   let room: RoomHandle;
   try {
     room = await createRoom(canvas, {
       still: stillEra,
-      paintScreen: (ctx, era, t) => paintEraScreen(ctx, era, pictures, t),
+      view: lost ? FRONT_VIEW : undefined,
+      screenMoves: lost ? () => true : undefined,
+      paintScreen: lost
+        ? (ctx, _era, t) => paintLost(ctx, location.pathname, t)
+        : (ctx, era, t) => paintEraScreen(ctx, era, pictures, t),
       onPick: (part) => listeners.forEach((listener) => listener(part)),
       onLook: () => learn(stage, 'look'),
+      // Between two eras the room is half one, half the other: no full screen then.
+      onBlend: (blending) => stage.toggleAttribute('data-blending', blending),
     });
   } catch {
     canvas.remove();
@@ -76,6 +92,8 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
   };
   let storyPosition = 0;
   const place = () => {
+    // A room filling the page stays where it is until it is closed.
+    if (document.documentElement.hasAttribute('data-room-full')) return;
     const index =
       phone.matches && !stillEra
         ? bestHost(
@@ -95,6 +113,7 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
       storyPosition = (e as CustomEvent<StoryProgress>).detail.position;
       if (!hosted) room.setPosition(storyPosition);
     });
+    dispatchEvent(new Event('story:ask'));
     let queued = false;
     const schedule = () => {
       if (queued) return;
@@ -144,18 +163,28 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
       window.__roomDebug = {
         screenPoint: () => room.project(room.screenCenter()),
         partPoint: (id: string) => {
-          const part = roomParts(room.era).find((p) => p.id === id);
+          const parts = roomParts(room.era);
+          const part = parts.find((p) => p.id === id);
+          // Where it is now: a part on a raised desk has gone up with it.
+          const lift = part && whenLifted(part, parts) === 'rise' ? liftHeight(room.deskLift) : 0;
           return part
-            ? room.project([part.center[0], part.center[1] + part.half[1], part.center[2]])
+            ? room.project([part.center[0], part.center[1] + part.half[1] + lift, part.center[2]])
             : null;
         },
         pick: (x: number, y: number) => room.pickAtPage(x, y)?.id ?? null,
+        at: (position: number) => room.setPosition(position),
       };
       window.__room = {
         backend: room.backend,
         ready: true,
         get lamp() {
           return room.lamp;
+        },
+        get deskLift() {
+          return room.deskLift;
+        },
+        get era() {
+          return room.era;
         },
       };
     }
@@ -185,6 +214,8 @@ export async function mount(stage: HTMLElement): Promise<Mounted | null> {
     const { attachControls } = await import('./controls.ts');
     const { createSynth } = await import('./synth.ts');
     attachControls(mounted, stage, createSynth(mounted));
+    const { attachFull } = await import('./full.ts');
+    attachFull(mounted);
     controlsReady = true;
     signal();
   }

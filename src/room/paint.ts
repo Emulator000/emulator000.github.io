@@ -277,23 +277,39 @@ const css = ([r, g, b]: [number, number, number], a = 1) =>
   `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${a})`;
 
 /** The gaming PC through its glass: three RGB fans, each a step further round the colours. */
+/**
+ * Where the three fans sit on the PC's glass: one to each third, a ring as wide as a 120 mm fan
+ * in its slot, with room between one ring and the next.
+ */
+export function fanLayout(
+  w: number,
+  h: number,
+): { x: number; y: number; r: number; line: number }[] {
+  const cell = h / 3;
+  const r = Math.min(w * 0.3, cell * 0.4);
+  const line = r * 0.18;
+  return [0, 1, 2].map((i) => ({ x: w / 2, y: cell * (i + 0.5), r, line }));
+}
+
 export function paintRgb(ctx: CanvasRenderingContext2D, t: number): void {
   const { width: w, height: h } = ctx.canvas;
   ctx.fillStyle = '#07070b';
   ctx.fillRect(0, 0, w, h);
-  const r = w * 0.38;
-  for (let i = 0; i < 3; i += 1) {
-    const x = w / 2;
-    const y = h * (0.19 + i * 0.31);
+  const fans = fanLayout(w, h);
+  const cell = h / 3;
+  // The glows first, each kept to its own third, then the rings and hubs over them: no glow
+  // ever paints over a neighbour's ring.
+  fans.forEach(({ x, y, r }, i) => {
     const color = neonColor(t, i * 0.12);
-    // A soft glow around the fan, then its ring, then the hub.
-    const glow = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 1.35);
+    const glow = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 1.3);
     glow.addColorStop(0, css(color, 0.35));
     glow.addColorStop(1, css(color, 0));
     ctx.fillStyle = glow;
-    ctx.fillRect(0, y - r * 1.4, w, r * 2.8);
-    ctx.lineWidth = w * 0.07;
-    ctx.strokeStyle = css(color);
+    ctx.fillRect(0, cell * i, w, cell);
+  });
+  fans.forEach(({ x, y, r, line }, i) => {
+    ctx.lineWidth = line;
+    ctx.strokeStyle = css(neonColor(t, i * 0.12));
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.stroke();
@@ -301,5 +317,70 @@ export function paintRgb(ctx: CanvasRenderingContext2D, t: number): void {
     ctx.beginPath();
     ctx.arc(x, y, r * 0.3, 0, Math.PI * 2);
     ctx.fill();
+  });
+}
+
+/** The 404 screen's lines, as rustc would put it. A long address is cut short. */
+export function lostLines(path: string): string[] {
+  const shown = path.length > 53 ? `${path.slice(0, 52)}…` : path;
+  return [
+    'error[E0404]: page not found',
+    `  --> ${shown}`,
+    '   |',
+    '   = note: nothing lives at this address on the new site',
+    '   = help: try the home page, or the writing',
+  ];
+}
+
+/** The 404 page's screen: the error in compiler colours, and a prompt with a blinking cursor. */
+export function paintLost(ctx: CanvasRenderingContext2D, path: string, t = 0): void {
+  const { width: w, height: h } = ctx.canvas;
+  ctx.fillStyle = '#14161b';
+  ctx.fillRect(0, 0, w, h);
+  const size = Math.round(h / 13);
+  const line = size * 1.5;
+  const x0 = Math.round(w * 0.08);
+  let y = Math.round(h * 0.2);
+  ctx.textBaseline = 'top';
+  const font = (bold: boolean) =>
+    `${bold ? '700' : '400'} ${size}px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace`;
+  const draw = (parts: [string, string, boolean][]) => {
+    let x = x0;
+    for (const [text, colour, bold] of parts) {
+      ctx.font = font(bold);
+      ctx.fillStyle = colour;
+      ctx.fillText(text, x, y);
+      x += ctx.measureText(text).width;
+    }
+    y += line;
+    return x;
+  };
+  const [title, arrow, gutter, note, help] = lostLines(path);
+  const blue = '#6cb6ff';
+  const ink = '#e8e6e1';
+  draw([
+    ['error[E0404]', '#ff6b5e', true],
+    [title!.slice('error[E0404]'.length), ink, true],
+  ]);
+  draw([
+    ['  --> ', blue, true],
+    [arrow!.slice(6), ink, false],
+  ]);
+  draw([[gutter!, blue, true]]);
+  draw([
+    ['   = ', blue, true],
+    ['note', ink, true],
+    [note!.slice('   = note'.length), ink, false],
+  ]);
+  draw([
+    ['   = ', blue, true],
+    ['help', '#8cc6a7', true],
+    [help!.slice('   = help'.length), ink, false],
+  ]);
+  y += line * 0.6;
+  const end = draw([['$ ', '#8cc6a7', true]]);
+  if (cursorOn(t)) {
+    ctx.fillStyle = ink;
+    ctx.fillRect(end, y - line + size * 0.05, size * 0.55, size);
   }
 }
