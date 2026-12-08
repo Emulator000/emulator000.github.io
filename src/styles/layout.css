@@ -169,30 +169,103 @@
   color: var(--faint);
 }
 
+/* The phone menu's button: only on phones, and only when the page script can open it. */
+.nav .menu {
+  display: none;
+}
 @media (max-width: 640px) {
-  /* On a phone the nav takes two lines: the name, then the links with the switches at the end. */
-  .nav {
-    flex-wrap: wrap;
-    row-gap: var(--s-3);
-  }
-  .nav ul {
-    flex: 1 1 100%;
-    gap: var(--s-4);
-  }
-  .nav ul li:has(.lang) {
-    margin-left: auto;
-  }
-  .nav ul li:has(.theme) {
-    margin-left: calc(var(--s-2) - var(--s-4));
-  }
-  .nav ul {
-    margin-right: 0;
-  }
   .nav .hide-small {
     display: none;
   }
   .footer .write {
     font-size: 1.35rem;
+  }
+  /* Without the page script the nav takes two lines: the name, then the links and switches. */
+  html:not(.js) .nav {
+    flex-wrap: wrap;
+    row-gap: var(--s-3);
+  }
+  html:not(.js) .nav ul {
+    flex: 1 1 100%;
+    gap: var(--s-4);
+    margin-right: 0;
+  }
+  html:not(.js) .nav ul li:has(.lang) {
+    margin-left: auto;
+  }
+  html:not(.js) .nav ul li:has(.theme) {
+    margin-left: calc(var(--s-2) - var(--s-4));
+  }
+  /* With it, one line: the name and a menu button. The links, the language and the theme open
+     in a panel under the bar. */
+  .js .nav {
+    padding-block: var(--s-2);
+  }
+  .js .nav .menu {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid color-mix(in oklab, currentColor 22%, transparent);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--nav-bg) 72%, transparent);
+    backdrop-filter: blur(10px);
+    color: inherit;
+    cursor: pointer;
+  }
+  .nav .menu .icon {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  .nav:not([data-open]) .menu .icon-close,
+  .nav[data-open] .menu .icon-menu {
+    display: none;
+  }
+  .js .nav:not([data-open]) ul {
+    display: none;
+  }
+  .js .nav[data-open] ul {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0 var(--s-2);
+    margin: 0;
+    padding: var(--s-2);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-m);
+    background: var(--nav-bg);
+    backdrop-filter: none;
+    box-shadow: var(--shadow);
+  }
+  .js .home-page .nav[data-open] ul {
+    inset-inline: 1.25rem;
+  }
+  .js .nav[data-open] li {
+    grid-column: 1 / -1;
+  }
+  .js .nav[data-open] :is(.hide-small, .hide-medium, .hide-tiny) {
+    display: list-item;
+  }
+  .js .nav[data-open] ul a:not(.lang) {
+    display: block;
+    padding: 0.7rem 0.8rem;
+    border-radius: 10px;
+    font-size: var(--step-0);
+  }
+  .js .nav[data-open] ul a:not(.lang):hover {
+    background: color-mix(in oklab, currentColor 7%, transparent);
+  }
+  /* The language and the theme share the last line, on the right. */
+  .js .nav[data-open] li:has(.lang) {
+    grid-column: 2;
+    margin: var(--s-2) 0 var(--s-1);
+  }
+  .js .nav[data-open] li:has(.theme) {
+    grid-column: 3;
+    margin: var(--s-2) 0 var(--s-1);
   }
 }
 

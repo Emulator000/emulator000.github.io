@@ -39,7 +39,8 @@ export function nav(
   const era = meta.kind === 'home' ? html` data-era="${ERA_IDS[ERA_IDS.length - 1]}"` : '';
   return html`<header class="nav${meta.kind === 'home' ? '' : ' wrap'}"${era}>
 <a class="home" href="${home}">${say('site.name')}</a>
-<ul>
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="${say('nav.menu')}">${icon('menu')}${icon('close')}</button>
+<ul id="menu">
 <li class="hide-medium"><a href="${home}#story"${current('home')}>${say('nav.story')}</a></li>
 <li><a href="${sectionPath(meta.lang, 'projects')}"${current('projects')}>${say('nav.projects')}</a></li>
 <li class="hide-medium"><a href="${home}#music">${say('nav.music')}</a></li>

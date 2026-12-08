@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 for (const [path, lang] of [
   ['/', 'en'],
@@ -15,6 +15,12 @@ for (const [path, lang] of [
   });
 }
 
+/** On a phone the menu is folded behind its button: open it, as a visitor would. */
+async function openMenu(page: Page): Promise<void> {
+  const button = page.locator('header.nav button.menu');
+  if (await button.isVisible()) await button.click();
+}
+
 test('deep link lands on section', async ({ page }) => {
   await page.goto('/#experience');
   await page.waitForTimeout(300);
@@ -24,6 +30,7 @@ test('deep link lands on section', async ({ page }) => {
 
 test('the theme word switches the theme', async ({ page }) => {
   await page.goto('/projects/');
+  await openMenu(page);
   const button = page.locator('button.theme');
   await expect(button).toBeVisible();
   const before = await page.evaluate(() => document.documentElement.dataset.theme ?? 'system');
@@ -51,7 +58,9 @@ test('every nav control is fully on screen', async ({ page }) => {
 
 test('the theme switch sits concentric in the nav, paired with the language switch', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, 'on phones the switches sit in the folded menu');
   await page.goto('/');
   const m = await page.evaluate(() => {
     const ul = document.querySelector('header.nav ul')!.getBoundingClientRect();
@@ -81,6 +90,7 @@ test('the menu stays at the top while the page scrolls', async ({ page }) => {
     await page.waitForTimeout(200);
     const top = await page.locator('header.nav').evaluate((el) => el.getBoundingClientRect().top);
     expect(Math.abs(top), path).toBeLessThan(2);
+    await openMenu(page);
     await expect(page.locator('header.nav button.theme')).toBeInViewport();
   }
 });
@@ -104,6 +114,7 @@ test('a browser in dark mode still gets the day page until the visitor switches'
   await page.goto('/projects/');
   const bg = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   expect(bg).toBe('rgb(246, 245, 242)');
+  await openMenu(page);
   await page.locator('button.theme').click();
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
   await page.close();

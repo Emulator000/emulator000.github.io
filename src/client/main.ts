@@ -1,5 +1,6 @@
 import { startStills } from '../room/stills.ts';
 import { initEmail } from './email.ts';
+import { initMenu } from './menu.ts';
 import { initStory } from './story.ts';
 import { initLoops, initMusic } from './music.ts';
 import { initOutLinks } from './outlink.ts';
@@ -8,6 +9,7 @@ import { initTheme } from './theme.ts';
 import { initVersus } from './versus.ts';
 
 initTheme(document);
+initMenu(document);
 initEmail(document);
 initTech(document);
 initMusic(document);

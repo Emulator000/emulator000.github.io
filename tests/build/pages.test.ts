@@ -183,6 +183,17 @@ describe('pages', async () => {
     expect(render('/projects/')).toContain('<footer class="footer wrap" id="contact">');
   });
 
+  test('on phones the menu folds behind one button that says what it controls', () => {
+    for (const route of ['/', '/it/', '/projects/']) {
+      const page = render(route);
+      const nav = page.slice(page.indexOf('<header class="nav'), page.indexOf('</header>'));
+      expect(nav, route).toMatch(
+        /<button class="menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">/,
+      );
+      expect(nav, route).toContain('<ul id="menu">');
+    }
+  });
+
   test('the work list marks the companies that became Italian unicorns', () => {
     for (const [page, label] of [
       [home, 'Italian unicorn'],

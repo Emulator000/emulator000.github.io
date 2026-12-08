@@ -568,7 +568,8 @@
   /* The room sits above the text here: the panel covers it with a slanted lower edge. The slant
      flattens first, then the panel wipes off to the right. */
   .intro-art,
-  .intro-line {
+  .intro-line,
+  .intro-veil {
     --left: calc(100% * var(--b));
     --top: calc(100% - 3.5rem * (1 - var(--a)));
     --bottom: 100%;
@@ -577,8 +578,15 @@
   .intro-art {
     clip-path: polygon(var(--left) 0, 100% 0, 100% var(--top), var(--left) var(--bottom));
   }
+  /* Under the slant, the page's own colour: the room never peeks out of the triangle there,
+     and the veil flattens away with the slant. */
   .intro-veil {
-    display: none;
+    /* Two pixels past the band's edge, so no row of the room shows where its height lands
+       between pixels. */
+    inset: 0 0 -2px;
+    /* Its box is 2px taller than the band, so the slant sits 2px above its percentages; 2px
+       more tucks the edge under the panel's line. */
+    clip-path: polygon(0 calc(100% - 4px), 100% calc(var(--top) - 4px), 100% 100%, 0 100%);
   }
   .intro-art .inner {
     top: 62%;
@@ -614,8 +622,17 @@
   }
 }
 @media (max-width: 640px) {
-  /* Phones: the panel's words sit just above the slanted edge, without the genres, which the
-     music section lists anyway. */
+  /* Phones: a shorter room band, so the text below it has most of the screen, and chapters as
+     long as their words instead of most of a screen each. */
+  .story {
+    --band: clamp(40svh, 21rem, 52svh);
+  }
+  .chapter {
+    min-height: 0;
+    padding-block: var(--s-7);
+  }
+  /* The panel's words sit just above the slanted edge, without the genres, which the music
+     section lists anyway. */
   .intro-art .inner {
     top: auto;
     bottom: calc(3.5rem + var(--s-3));
