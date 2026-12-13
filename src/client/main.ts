@@ -1,3 +1,4 @@
+import { preloadBackend } from '@driftengine/core';
 import { startStills } from '../room/stills.ts';
 import { initEmail } from './email.ts';
 import { initMenu } from './menu.ts';
@@ -24,17 +25,10 @@ if (stage) {
   const root = document.documentElement;
   const giveUp = () => root.classList.remove('room');
   if (root.classList.contains('room')) {
-    // The engine fetches its WebGPU half itself, after the room's script has run; asked for here,
-    // the two come down side by side.
-    const backend = () =>
-      'gpu' in navigator
-        ? Promise.all([
-            import('@driftengine/core/dist/render/backend/webgpu/device.js'),
-            import('@driftengine/core/dist/render/backend/webgpu/renderer.js'),
-          ]).catch(() => undefined)
-        : undefined;
+    // The engine fetches the half that draws itself, after the room's script has run; asked for
+    // here, the two come down side by side.
     const load = () =>
-      Promise.all([import('../room/index.ts'), backend()])
+      Promise.all([import('../room/index.ts'), preloadBackend()])
         .then(([m]) => m.mount(stage))
         .then((mounted) => {
           if (mounted) stopStills();

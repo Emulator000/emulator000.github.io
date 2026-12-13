@@ -34,9 +34,8 @@ type Mesh = ReturnType<Renderer['createMesh']>;
 type Texture = ReturnType<Renderer['createSurfaceTexture']>;
 
 /**
- * A canvas to draw a texture on, with its 2D context already made. WebGPU cannot read a canvas
- * that has never had a context ("fails extracting valid resource from external image"), and
- * the room makes some textures before anything is painted on them. WebGL2 never minded.
+ * A canvas to draw a texture on, with its 2D context already made. The engine uploads one that
+ * has none as blank, which is right; some browsers say so in the console all the same.
  */
 function drawingCanvas(width: number, height: number): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
@@ -401,18 +400,10 @@ export async function createRoom(
     ROOM_RENDERER,
   );
   renderer.resize();
-  // The canvas's size as the browser last laid it out. Read from the element on every frame, it
-  // forces a layout of the whole page, which a scroll has just changed: that read alone cost
-  // more than drawing. The engine's cssWidth and cssHeight read the element too.
-  const size = { width: canvas.clientWidth, height: canvas.clientHeight };
-  const aspect = () => (size.height > 0 ? size.width / size.height : 1);
-  const observer = new ResizeObserver(([entry]) => {
-    if (entry) {
-      size.width = entry.contentRect.width;
-      size.height = entry.contentRect.height;
-    }
-    renderer.resize();
-  });
+  // The renderer keeps the canvas's size from the browser's own notices, so asking it every frame
+  // lays nothing out. Asked of the element, a scroll would have the whole page laid out again.
+  const aspect = () => (renderer.cssHeight > 0 ? renderer.cssWidth / renderer.cssHeight : 1);
+  const observer = new ResizeObserver(() => renderer.resize());
   observer.observe(canvas);
 
   const env = createEnvironment({ nightFactor: 1, emissiveGain: 1.3, fogDensity: 0 });
@@ -857,7 +848,7 @@ export async function createRoom(
   let shown = { position: NaN, width: 0, height: 0 };
   const redraw = () => (shown = { position: NaN, width: 0, height: 0 });
   function render(_alpha: number, frameDt: number): void {
-    const now = { position, width: size.width, height: size.height };
+    const now = { position, width: renderer.cssWidth, height: renderer.cssHeight };
     if (
       held &&
       now.position === shown.position &&
