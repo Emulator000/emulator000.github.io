@@ -21,8 +21,8 @@
     "serve": "tsx scripts/serve.ts"
   },
   "dependencies": {
-    "@driftengine/audio": "^4.15.1",
-    "@driftengine/core": "^4.15.1"
+    "@driftengine/audio": "^4.16.0",
+    "@driftengine/core": "^4.16.0"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
