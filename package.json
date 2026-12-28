@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@driftengine/audio": "^4.25.0",
-    "@driftengine/core": "^4.29.2"
+    "@driftengine/core": "^4.29.4"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
