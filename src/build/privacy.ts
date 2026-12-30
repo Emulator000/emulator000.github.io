@@ -34,11 +34,17 @@ export function normalize(text: string): string {
   return fold(text).replace(/[^a-z0-9]/g, '');
 }
 
+/**
+ * A script the build compressed. Its names are single letters, so three of them around a bracket make
+ * a short term by chance: `[h*ab]),c`. What was written, in a string or a name, has no bracket in it.
+ */
+const COMPRESSED = /(^|[\\/])assets[\\/][^\\/]+-[\w-]{8}\.js$/;
+
 /** The term's letters in order, with up to three separators between them, standing alone. */
-function patternFor(term: string): RegExp | null {
+function patternFor(term: string, separator: string): RegExp | null {
   const chars = [...normalize(term)];
   if (chars.length === 0) return null;
-  return new RegExp(`(?<![a-z0-9])${chars.join('[^a-z0-9]{0,3}')}(?![a-z0-9])`, 'g');
+  return new RegExp(`(?<![a-z0-9])${chars.join(`${separator}{0,3}`)}(?![a-z0-9])`, 'g');
 }
 
 function contextAround(text: string, index: number, length: number): string {
@@ -50,9 +56,10 @@ function contextAround(text: string, index: number, length: number): string {
 export function scanText(file: string, text: string, terms: string[]): Finding[] {
   const folded = fold(text);
   const variants = [folded, folded.replace(/<[^>]*>/g, '')];
+  const separator = COMPRESSED.test(file) ? '[^a-z0-9()[\\]{}]' : '[^a-z0-9]';
   const findings: Finding[] = [];
   terms.forEach((term, i) => {
-    const pattern = patternFor(term);
+    const pattern = patternFor(term, separator);
     if (!pattern) return;
     for (const variant of variants) {
       pattern.lastIndex = 0;

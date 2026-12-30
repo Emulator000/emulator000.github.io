@@ -29,6 +29,17 @@ describe('scanText', () => {
     expect(scanText('a.js', 'var xzebrafishy=1', TERMS)).toHaveLength(0);
   });
 
+  test('in a compressed script, single-letter names that meet across brackets are no word', () => {
+    const code = 'e.setBindGroup(0,o,[h*em]),u.draw(3)';
+    expect(scanText('assets/renderer-DReg9lN4.js', code, ['emu'])).toEqual([]);
+    // What somebody wrote is found there as before, whole or with something between its letters.
+    for (const said of ['"emu"', '"E.M.U."', '"e-m-u"', '`e m u`', 'h.emu()'])
+      expect(scanText('assets/renderer-DReg9lN4.js', `let q=${said};`, ['emu'])).toHaveLength(1);
+    // And everywhere else brackets hide nothing.
+    for (const file of ['page.html', 'src/main.ts', 'theme.js', 'assets/data-DReg9lN4.json'])
+      expect(scanText(file, code, ['emu'])).toHaveLength(1);
+  });
+
   test('reports the term by index, never by its text', () => {
     const [finding] = scanText('a.txt', 'zebrafish', TERMS);
     expect(finding?.term).toBe('#0');
